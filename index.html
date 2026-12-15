@@ -87,6 +87,10 @@
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
                             زنده
                         </span>
+                        <button onclick="manualRefreshFromServer()" class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" title="دریافت آخرین امتیازات از سرور">
+                            <i id="refreshIcon" class="fa-solid fa-arrows-rotate text-[10px]"></i>
+                            <span>بروزرسانی</span>
+                        </button>
                     </h1>
                     <p id="headerSubtitle" class="text-[11px] sm:text-xs text-slate-400">برد: ۳ | مساوی: ۱ | باخت: ۰</p>
                 </div>
@@ -142,23 +146,8 @@
                 <button onclick="openSettingsModal('general')" class="px-3 py-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-900 border border-amber-500/30 text-amber-300 text-xs font-bold transition flex items-center gap-1.5">
                     <i class="fa-solid fa-bullhorn"></i> اعلانات و تنظیمات
                 </button>
-            </div>
-        </div>
-
-        <!-- Announcement & Rules Banner -->
-        <div id="announcementBanner" class="hidden rounded-2xl bg-sky-500/10 border border-sky-500/30 p-4 shadow-lg">
-            <div class="flex items-start justify-between gap-3">
-                <div class="flex items-start gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-500/30 text-sky-400 flex items-center justify-center text-lg shrink-0 mt-0.5">
-                        <i class="fa-solid fa-bullhorn"></i>
-                    </div>
-                    <div>
-                        <span class="text-[11px] font-bold text-sky-300 uppercase tracking-wide block">تابلوی اعلانات و قوانین تورنمنت</span>
-                        <p id="announcementText" class="text-xs sm:text-sm text-slate-100 mt-1 whitespace-pre-line leading-relaxed"></p>
-                    </div>
-                </div>
-                <button id="editAnnouncementQuickBtn" onclick="openSettingsModal('general')" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-900 border border-sky-500/30 text-sky-300 text-xs font-bold transition shrink-0" title="ویرایش اعلان">
-                    <i class="fa-solid fa-pen"></i>
+                <button onclick="openSettingsModal('sync')" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> ذخیره آنلاین
                 </button>
             </div>
         </div>
@@ -354,6 +343,9 @@
                 <button onclick="switchSettingsTab('general')" id="tabBtn_general" class="settings-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 border-b-2">
                     <i class="fa-solid fa-gear"></i> تنظیمات کلی
                 </button>
+                <button onclick="switchSettingsTab('sync')" id="tabBtn_sync" class="settings-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 border-b-2">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> همگام‌سازی آنلاین
+                </button>
                 <button onclick="switchSettingsTab('backup')" id="tabBtn_backup" class="settings-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 border-b-2">
                     <i class="fa-solid fa-database"></i> پشتیبان‌گیری
                 </button>
@@ -454,14 +446,18 @@
                 <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-2">
                     <h4 class="font-bold text-emerald-300 flex items-center gap-1.5">
                         <i class="fa-solid fa-link"></i>
-                        کپی لینک سایت به همراه تمام تغییرات و امتیازات
+                        کپی لینک ثابت و کوتاه سایت (پیشنهادی)
                     </h4>
                     <p class="text-xs text-slate-300">
-                        پس از ثبت امتیازات یا تغییر بازیکنان و دورها، این دکمه را بزنید و لینک ساخته شده را در تلگرام بفرستید. هر کس روی آن کلیک کند دقیقاً آخرین نسخه تورنمنت شما را می‌بیند:
+                        اگر بخش «همگام‌سازی آنلاین» را فعال کرده باشید، کافی است همین لینک کوتاه را فقط یک‌بار در گروه تلگرام بفرستید؛ همه تغییرات به صورت زنده روی همین لینک نمایش داده می‌شوند:
                     </p>
-                    <button onclick="copyShareableTournamentLink()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20">
+                    <button onclick="copyFixedSiteLink()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20">
+                        <i class="fa-solid fa-link"></i>
+                        <span>کپی لینک ثابت و کوتاه سایت</span>
+                    </button>
+                    <button onclick="copyShareableTournamentLink()" class="w-full py-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-300 border border-slate-700 font-medium text-xs transition flex items-center justify-center gap-1.5">
                         <i class="fa-solid fa-share-nodes"></i>
-                        <span>کپی لینک سایت (حاوی آخرین تغییرات)</span>
+                        <span>کپی لینک آفلاین (حاوی کد امتیازات در آدرس)</span>
                     </button>
                 </div>
 
@@ -618,6 +614,40 @@
         let currentUser = null;
         let appId = typeof __app_id !== 'undefined' ? __app_id : 'default-chess-tournament-app';
         const LOCAL_STORAGE_KEY = 'chess_tournament_pro_v2';
+        const GH_SYNC_STORAGE_KEY = 'chess_gh_sync_cfg_v1';
+
+        // --- GitHub Live Sync State ---
+        function detectGitHubRepo() {
+            const host = window.location.hostname || '';
+            const pathParts = (window.location.pathname || '').split('/').filter(Boolean);
+            if (host.endsWith('.github.io')) {
+                const owner = host.replace('.github.io', '');
+                const repo = pathParts[0] || `${owner}.github.io`;
+                return { owner, repo };
+            }
+            return { owner: 'PED1RAM', repo: 'Chess.github.io' };
+        }
+
+        function loadGitHubSyncConfig() {
+            const detected = detectGitHubRepo();
+            try {
+                const raw = localStorage.getItem(GH_SYNC_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        owner: parsed.owner || detected.owner,
+                        repo: parsed.repo || detected.repo,
+                        token: parsed.token || ''
+                    };
+                }
+            } catch (e) {}
+            return { owner: detected.owner, repo: detected.repo, token: '' };
+        }
+
+        let ghSyncConfig = loadGitHubSyncConfig();
+        let lastKnownSha = null;
+        let ghSaveInProgress = false;
+        let ghSavePending = false;
 
         // --- Utility Helpers ---
         function generateId(prefix = 'id') {
@@ -1818,7 +1848,7 @@
         };
 
         function renderSettingsModal() {
-            const tabs = ['players', 'rounds', 'general', 'backup'];
+            const tabs = ['players', 'rounds', 'general', 'sync', 'backup'];
             tabs.forEach(t => {
                 const btn = document.getElementById(`tabBtn_${t}`);
                 if (!btn) return;
@@ -1981,7 +2011,64 @@
                 `;
             }
 
-            // --- TAB 4: BACKUP / RESTORE ---
+            // --- TAB 4: GITHUB LIVE SYNC ---
+            else if (currentSettingsTab === 'sync') {
+                const isConnected = Boolean(ghSyncConfig.token);
+                body.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="p-3.5 rounded-xl ${isConnected ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-amber-500/10 border-amber-500/30'} border flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5">
+                                <i class="fa-solid ${isConnected ? 'fa-circle-check text-emerald-400' : 'fa-cloud-arrow-up text-amber-400'} text-xl"></i>
+                                <div>
+                                    <span class="text-xs sm:text-sm font-bold text-white block">
+                                        ${isConnected ? 'همگام‌سازی آنلاین فعال است!' : 'اتصال به ذخیره آنلاین گیت‌هاب'}
+                                    </span>
+                                    <span class="text-[11px] text-slate-300">
+                                        ${isConnected ? 'هر امتیازی ثبت کنید همان لحظه روی لینک ثابت سایت برای همه ذخیره می‌شود.' : 'کلید دسترسی (Token) را یک‌بار وارد کنید تا امتیازات به صورت خودکار و بدون تغییر لینک ذخیره شوند.'}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form onsubmit="saveGitHubSyncSettings(event)" class="space-y-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1">نام کاربری گیت‌هاب (Owner)</label>
+                                    <input type="text" id="ghOwnerInput" dir="ltr" value="${escapeHtml(ghSyncConfig.owner)}" required
+                                        class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs sm:text-sm text-left focus:outline-none focus:border-emerald-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1">نام مخزن (Repository)</label>
+                                    <input type="text" id="ghRepoInput" dir="ltr" value="${escapeHtml(ghSyncConfig.repo)}" required
+                                        class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs sm:text-sm text-left focus:outline-none focus:border-emerald-500">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-emerald-300 mb-1">کلید دسترسی گیت‌هاب (Personal Access Token)</label>
+                                <input type="password" id="ghTokenInput" dir="ltr" value="${escapeHtml(ghSyncConfig.token)}" placeholder="github_pat_..."
+                                    class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs sm:text-sm text-left focus:outline-none focus:border-emerald-500">
+                                <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">
+                                    این کلید فقط روی گوشی/مرورگر ادمین ذخیره می‌شود و بقیه کاربران بدون نیاز به هیچ کلید یا رمزی، امتیازات جدید را روی همان لینک ثابت می‌بینند.
+                                </p>
+                            </div>
+
+                            <div class="flex flex-wrap gap-2 pt-1">
+                                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition">
+                                    ذخیره و همگام‌سازی فوری
+                                </button>
+                                ${isConnected ? `
+                                    <button type="button" onclick="disconnectGitHubSync()" class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-bold text-xs transition">
+                                        قطع اتصال
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </form>
+                    </div>
+                `;
+            }
+
+            // --- TAB 5: BACKUP / RESTORE ---
             else if (currentSettingsTab === 'backup') {
                 body.innerHTML = `
                     <div class="space-y-4">
@@ -2240,8 +2327,23 @@
         };
 
         // ==========================================
-        // PERSISTENCE (URL HASH + LOCALSTORAGE + FIRESTORE)
+        // PERSISTENCE (GITHUB LIVE SYNC + LOCALSTORAGE + FIRESTORE)
         // ==========================================
+        function updateSyncBadge(statusText, type = 'live') {
+            const badge = document.getElementById('syncStatus');
+            if (!badge) return;
+            if (type === 'saving') {
+                badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+                badge.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-[10px]"></i> در حال ذخیره...`;
+            } else if (type === 'error') {
+                badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30';
+                badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-[10px]"></i> ${statusText}`;
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> ${statusText}`;
+            }
+        }
+
         function encodeStateToBase64(obj) {
             const json = JSON.stringify(obj);
             const bytes = new TextEncoder().encode(json);
@@ -2270,7 +2372,7 @@
         }
 
         function loadInitialLocalState() {
-            // 1. Priority: URL Hash (when opened from a shared Telegram link)
+            // 1. Priority: URL Hash (if opened from an offline shared link)
             try {
                 const hash = window.location.hash;
                 if (hash && hash.startsWith('#v2=')) {
@@ -2302,14 +2404,176 @@
             }
         }
 
+        async function fetchFromGitHub(silent = true) {
+            const { owner, repo, token } = ghSyncConfig;
+            if (!owner || !repo) return false;
+
+            const icon = document.getElementById('refreshIcon');
+            if (icon && !silent) icon.classList.add('fa-spin');
+
+            try {
+                const headers = { 'Accept': 'application/vnd.github.v3+json' };
+                if (token) headers['Authorization'] = `Bearer ${token}`;
+
+                const url = `https://api.github.com/repos/${owner}/${repo}/contents/data.json?t=${Date.now()}`;
+                const res = await fetch(url, { headers, cache: 'no-store' });
+
+                if (res.status === 404) {
+                    // data.json not created yet on repo
+                    if (!silent) showToast('هنوز اطلاعاتی روی سرور آنلاین ثبت نشده است.');
+                    return false;
+                }
+
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+
+                const json = await res.json();
+                lastKnownSha = json.sha || null;
+                if (json.content) {
+                    const cleanB64 = json.content.replace(/\n/g, '');
+                    const decoded = decodeStateFromBase64(cleanB64);
+                    // Only overwrite if server data is newer or user explicitly refreshed
+                    if (!silent || !tournamentData.updatedAt || (decoded.updatedAt && decoded.updatedAt >= tournamentData.updatedAt)) {
+                        tournamentData = normalizeTournamentData(decoded);
+                        try {
+                            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(tournamentData));
+                        } catch (e) {}
+                        renderAll();
+                    }
+                    updateSyncBadge('زنده (آنلاین)', 'live');
+                    if (!silent) showToast('جدول با آخرین نتایج سرور بروزرسانی شد!');
+                    return true;
+                }
+            } catch (err) {
+                console.warn('GitHub fetch skipped/failed:', err);
+                if (!silent) showToast('خطا در دریافت اطلاعات از سرور گیت‌هاب', true);
+            } finally {
+                if (icon) icon.classList.remove('fa-spin');
+            }
+            return false;
+        }
+
+        async function saveToGitHub(isRetry = false) {
+            const { owner, repo, token } = ghSyncConfig;
+            if (!owner || !repo || !token) return false;
+
+            if (ghSaveInProgress && !isRetry) {
+                ghSavePending = true;
+                return false;
+            }
+
+            ghSaveInProgress = true;
+            updateSyncBadge('در حال ذخیره...', 'saving');
+
+            try {
+                const headers = {
+                    'Accept': 'application/vnd.github.v3+json',
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                };
+                const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/data.json`;
+
+                // Fetch latest SHA if we don't have it yet or on retry
+                if (!lastKnownSha || isRetry) {
+                    const checkRes = await fetch(`${apiUrl}?t=${Date.now()}`, { headers, cache: 'no-store' });
+                    if (checkRes.ok) {
+                        const checkJson = await checkRes.json();
+                        lastKnownSha = checkJson.sha;
+                    } else if (checkRes.status === 404) {
+                        lastKnownSha = null;
+                    }
+                }
+
+                const bodyPayload = {
+                    message: 'Update chess tournament data',
+                    content: encodeStateToBase64(tournamentData)
+                };
+                if (lastKnownSha) bodyPayload.sha = lastKnownSha;
+
+                const putRes = await fetch(apiUrl, {
+                    method: 'PUT',
+                    headers,
+                    body: JSON.stringify(bodyPayload)
+                });
+
+                if (putRes.status === 409 && !isRetry) {
+                    // SHA conflict, retry once with fresh SHA
+                    return await saveToGitHub(true);
+                }
+
+                if (!putRes.ok) {
+                    const errBody = await putRes.json().catch(() => ({}));
+                    throw new Error(errBody.message || `HTTP ${putRes.status}`);
+                }
+
+                const putJson = await putRes.json();
+                lastKnownSha = putJson.content?.sha || lastKnownSha;
+                updateSyncBadge('ذخیره آنلاین ✓', 'live');
+                return true;
+            } catch (err) {
+                console.error('GitHub save error:', err);
+                updateSyncBadge('خطای اتصال', 'error');
+                showToast('خطا در ذخیره روی گیت‌هاب! کلید دسترسی (Token) را بررسی کنید.', true);
+                return false;
+            } finally {
+                ghSaveInProgress = false;
+                if (ghSavePending) {
+                    ghSavePending = false;
+                    saveToGitHub();
+                }
+            }
+        }
+
+        window.saveGitHubSyncSettings = async function(e) {
+            e.preventDefault();
+            if (!isAdmin) return;
+            ghSyncConfig = {
+                owner: document.getElementById('ghOwnerInput').value.trim(),
+                repo: document.getElementById('ghRepoInput').value.trim(),
+                token: document.getElementById('ghTokenInput').value.trim()
+            };
+            try {
+                localStorage.setItem(GH_SYNC_STORAGE_KEY, JSON.stringify(ghSyncConfig));
+            } catch (err) {}
+
+            if (ghSyncConfig.token) {
+                const ok = await saveToGitHub(true);
+                if (ok) {
+                    showToast('اتصال برقرار شد! از الان تمام امتیازات به صورت زنده روی لینک ثابت ذخیره می‌شوند.');
+                }
+            } else {
+                showToast('تنظیمات مخزن ذخیره شد.');
+            }
+            renderSettingsModal();
+        };
+
+        window.disconnectGitHubSync = function() {
+            ghSyncConfig.token = '';
+            try {
+                localStorage.setItem(GH_SYNC_STORAGE_KEY, JSON.stringify(ghSyncConfig));
+            } catch (err) {}
+            updateSyncBadge('زنده', 'live');
+            renderSettingsModal();
+            showToast('اتصال کلید گیت‌هاب از این مرورگر حذف شد.');
+        };
+
+        window.manualRefreshFromServer = function() {
+            fetchFromGitHub(false);
+        };
+
         async function persistTournamentData(toastMessage = 'تغییرات ذخیره شد') {
             tournamentData.updatedAt = Date.now();
-            updateUrlHashWithState(tournamentData);
 
             try {
                 localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(tournamentData));
             } catch (e) {
                 console.error('LocalStorage save error:', e);
+            }
+
+            // Live save to GitHub (keeps URL short and updates for all users!)
+            if (ghSyncConfig.token) {
+                saveToGitHub();
             }
 
             if (db && currentUser) {
@@ -2468,6 +2732,17 @@
             modal.classList.remove('flex');
         };
 
+        window.copyFixedSiteLink = function() {
+            const cleanUrl = window.location.origin + window.location.pathname;
+            const textarea = document.createElement('textarea');
+            textarea.value = cleanUrl;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('لینک کوتاه و ثابت سایت کپی شد!');
+        };
+
         window.copyShareableTournamentLink = function() {
             updateUrlHashWithState(tournamentData);
             const fullUrl = window.location.href;
@@ -2515,6 +2790,12 @@
             loadInitialLocalState();
             renderAll();
             initCloudSync();
+            // Automatically pull latest live results from GitHub on page load
+            fetchFromGitHub(true);
+            // Auto-refresh every 30 seconds for viewers
+            setInterval(() => {
+                if (!isAdmin) fetchFromGitHub(true);
+            }, 30000);
         });
     </script>
 </body>
