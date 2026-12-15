@@ -1,9 +1,10 @@
+```html
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تورنمنت شطرنج جام شهرها</title>
+    <title>تورنمنت شطرنج | پنل مدیریت پیشرفته</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -26,7 +27,7 @@
             background-position: 0 0, 0 20px, 20px -20px, -20px 0;
         }
         .glass-card {
-            background: rgba(30, 41, 59, 0.75);
+            background: rgba(30, 41, 59, 0.78);
             backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
@@ -59,31 +60,33 @@
     <header class="sticky top-0 z-30 glass-card border-b border-slate-800/80 shadow-lg">
         <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl gold-gradient flex items-center justify-center text-slate-950 shadow-lg shadow-amber-500/20">
+                <div class="w-11 h-11 rounded-xl gold-gradient flex items-center justify-center text-slate-950 shadow-lg shadow-amber-500/20 shrink-0">
                     <i class="fa-solid fa-chess-king text-2xl"></i>
                 </div>
                 <div>
-                    <h1 class="text-lg sm:text-xl font-black tracking-tight text-white flex items-center gap-2">
-                        تورنمنت شطرنج
+                    <h1 class="text-base sm:text-xl font-black tracking-tight text-white flex items-center gap-2 flex-wrap">
+                        <span id="headerTitle">تورنمنت شطرنج</span>
                         <span id="syncStatus" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
                             زنده
                         </span>
                     </h1>
-                    <p class="text-xs text-slate-400">رقابت ۵ دوره‌ای تیم‌ها (برد: ۳ | مساوی: ۱ | باخت: ۰)</p>
+                    <p id="headerSubtitle" class="text-[11px] sm:text-xs text-slate-400">برد: ۳ | مساوی: ۱ | باخت: ۰</p>
                 </div>
             </div>
 
-            <!-- Admin Controls -->
-            <div class="flex items-center gap-2">
-                <div id="adminBadge" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold">
-                    <i class="fa-solid fa-user-shield"></i>
-                    <span>حالت مدیر فعال</span>
-                </div>
+            <!-- Controls -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Admin Settings Button (Only visible when logged in) -->
+                <button id="settingsBtn" onclick="openSettingsModal('players')" class="hidden px-3 py-2 rounded-xl gold-gradient text-slate-950 text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5 shadow-lg shadow-amber-500/20 hover:opacity-95">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>مدیریت تورنمنت</span>
+                </button>
 
-                <button onclick="openTelegramGuideModal()" class="px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="راهنمای تلگرام و اشتراک‌گذاری">
+                <button onclick="openTelegramGuideModal()" class="px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="اشتراک‌گذاری در تلگرام">
                     <i class="fa-brands fa-telegram text-base"></i>
-                    <span>اشتراک در تلگرام</span>
+                    <span class="hidden sm:inline">اشتراک در تلگرام</span>
+                    <span class="sm:hidden">تلگرام</span>
                 </button>
 
                 <button id="loginBtn" onclick="openLoginModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition flex items-center gap-2 shadow-sm">
@@ -91,9 +94,8 @@
                     <span>ورود مدیر</span>
                 </button>
 
-                <button id="resetBtn" onclick="openResetModal()" class="hidden px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="ریست کل مسابقات">
+                <button id="resetBtn" onclick="openResetModal()" class="hidden px-2.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="صفر کردن امتیازات">
                     <i class="fa-solid fa-rotate-right"></i>
-                    <span class="hidden sm:inline">شروع مجدد</span>
                 </button>
 
                 <button id="logoutBtn" onclick="logoutAdmin()" class="hidden px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
@@ -106,6 +108,25 @@
 
     <!-- Main Container -->
     <main class="max-w-5xl mx-auto px-4 mt-6 space-y-6">
+
+        <!-- Admin Quick Bar (Visible only to Admin) -->
+        <div id="adminQuickBar" class="hidden rounded-2xl bg-amber-500/10 border border-amber-500/30 p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-xs sm:text-sm text-amber-200">
+                <i class="fa-solid fa-user-shield text-amber-400 text-lg"></i>
+                <span><b>حالت مدیر فعال است:</b> می‌توانید امتیازات را ثبت کنید یا از دکمه‌های روبه‌رو بازیکنان و دورها را ویرایش کنید.</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openSettingsModal('players')" class="px-3 py-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-900 border border-amber-500/30 text-amber-300 text-xs font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-users"></i> بازیکنان
+                </button>
+                <button onclick="openSettingsModal('rounds')" class="px-3 py-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-900 border border-amber-500/30 text-amber-300 text-xs font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-calendar-days"></i> چیدمان دورها
+                </button>
+                <button onclick="openSettingsModal('general')" class="px-3 py-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-900 border border-amber-500/30 text-amber-300 text-xs font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-gear"></i> امتیازدهی و عنوان
+                </button>
+            </div>
+        </div>
 
         <!-- Champion Banner (Shown when tournament concludes) -->
         <div id="championBanner" class="hidden rounded-2xl p-6 gold-gradient text-slate-950 shadow-2xl shadow-amber-500/20 relative overflow-hidden">
@@ -141,33 +162,30 @@
                         <i class="fa-solid fa-bolt"></i>
                     </div>
                     <div>
-                        <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 text-[11px] font-bold rounded bg-amber-500 text-slate-950">دور ششم (فینال تک‌حذفی)</span>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-2 py-0.5 text-[11px] font-bold rounded bg-amber-500 text-slate-950">فینال تک‌حذفی (تای‌بریک)</span>
                             <span class="text-xs text-amber-300 font-medium">تساوی امتیاز در صدر جدول!</span>
                         </div>
-                        <h3 class="text-lg font-extrabold text-white mt-1">مسابقه تعیین قهرمان نهایی (تای‌بریک)</h3>
-                        <p class="text-xs text-slate-300 mt-0.5">از آنجایی که نفر اول و دوم پس از پایان ۵ دور امتیاز برابری دارند، برنده این دیدار قهرمان تورنمنت خواهد شد.</p>
+                        <h3 class="text-lg font-extrabold text-white mt-1">مسابقه تعیین قهرمان نهایی</h3>
+                        <p class="text-xs text-slate-300 mt-0.5">از آنجایی که نفر اول و دوم پس از پایان تمام دورها امتیاز برابری دارند، برنده این دیدار قهرمان تورنمنت خواهد شد.</p>
                     </div>
                 </div>
             </div>
-
-            <div id="tiebreakerMatchContainer" class="mt-5">
-                <!-- Populated by JS -->
-            </div>
+            <div id="tiebreakerMatchContainer" class="mt-5"></div>
         </div>
 
         <!-- Grid Layout for Standings & Rounds -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-            <!-- Standings Table (Right Side on Desktop - 5 cols) -->
+            <!-- Standings Table (5 cols) -->
             <div class="lg:col-span-5 glass-card rounded-2xl p-5 shadow-xl">
-                <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center justify-between mb-4 gap-2">
                     <div class="flex items-center gap-2.5">
                         <i class="fa-solid fa-ranking-star text-amber-400 text-lg"></i>
-                        <h2 class="text-base sm:text-lg font-bold text-white">جدول رده‌بندی امتیازات</h2>
+                        <h2 class="text-base sm:text-lg font-bold text-white">جدول رده‌بندی</h2>
                     </div>
                     <span id="completedCountBadge" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 font-medium">
-                        ۰ از ۱۰ بازی
+                        ۰ از ۰ بازی
                     </span>
                 </div>
 
@@ -176,11 +194,11 @@
                         <thead>
                             <tr class="border-b border-slate-700/80 text-[11px] text-slate-400 uppercase">
                                 <th class="py-2.5 px-2 w-8 text-center">#</th>
-                                <th class="py-2.5 px-2">تیم / بازیکن</th>
-                                <th class="py-2.5 px-1.5 text-center" title="تعداد بازی انجام شده">بازی</th>
-                                <th class="py-2.5 px-1.5 text-center text-emerald-400" title="برد (۳ امتیاز)">ب</th>
-                                <th class="py-2.5 px-1.5 text-center text-sky-400" title="مساوی (۱ امتیاز)">م</th>
-                                <th class="py-2.5 px-1.5 text-center text-rose-400" title="باخت (۰ امتیاز)">خ</th>
+                                <th class="py-2.5 px-2">بازیکن / تیم</th>
+                                <th class="py-2.5 px-1.5 text-center" title="تعداد بازی">بازی</th>
+                                <th class="py-2.5 px-1.5 text-center text-emerald-400" title="برد">ب</th>
+                                <th class="py-2.5 px-1.5 text-center text-sky-400" title="مساوی">م</th>
+                                <th class="py-2.5 px-1.5 text-center text-rose-400" title="باخت">خ</th>
                                 <th class="py-2.5 px-2 text-center font-bold text-amber-400">امتیاز</th>
                             </tr>
                         </thead>
@@ -191,17 +209,12 @@
                 </div>
 
                 <!-- Point System Legend -->
-                <div class="mt-4 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-                    <div class="flex items-center gap-3">
-                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> برد: ۳</span>
-                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-400"></span> مساوی: ۱</span>
-                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-400"></span> باخت: ۰</span>
-                    </div>
-                    <span class="text-[11px] text-slate-500">بروزرسانی خودکار</span>
+                <div id="pointLegend" class="mt-4 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                    <!-- Dynamic Legend -->
                 </div>
             </div>
 
-            <!-- Rounds & Matches (Left Side on Desktop - 7 cols) -->
+            <!-- Rounds & Matches (7 cols) -->
             <div class="lg:col-span-7 glass-card rounded-2xl p-5 shadow-xl">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                     <div class="flex items-center gap-2.5">
@@ -228,9 +241,58 @@
         </div>
     </main>
 
-    <!-- Login Modal -->
+    <!-- ========================================== -->
+    <!-- MODALS -->
+    <!-- ========================================== -->
+
+    <!-- 1. Admin Full Customization Modal -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3 sm:p-4">
+        <div class="glass-card border border-slate-700 rounded-2xl max-w-2xl w-full shadow-2xl flex flex-col max-h-[92vh]">
+            <!-- Modal Header -->
+            <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between shrink-0">
+                <h3 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-amber-400"></i>
+                    پنل مدیریت و شخصی‌سازی تورنمنت
+                </h3>
+                <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white w-8 h-8 rounded-lg flex items-center justify-center bg-slate-800/80 transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Tabs -->
+            <div class="px-4 sm:px-5 pt-3 border-b border-slate-800 flex items-center gap-1.5 overflow-x-auto custom-scrollbar shrink-0">
+                <button onclick="switchSettingsTab('players')" id="tabBtn_players" class="settings-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 border-b-2">
+                    <i class="fa-solid fa-users"></i> بازیکنان
+                </button>
+                <button onclick="switchSettingsTab('rounds')" id="tabBtn_rounds" class="settings-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 border-b-2">
+                    <i class="fa-solid fa-calendar-days"></i> چیدمان دورها
+                </button>
+                <button onclick="switchSettingsTab('general')" id="tabBtn_general" class="settings-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 border-b-2">
+                    <i class="fa-solid fa-gear"></i> تنظیمات کلی
+                </button>
+                <button onclick="switchSettingsTab('backup')" id="tabBtn_backup" class="settings-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 border-b-2">
+                    <i class="fa-solid fa-database"></i> پشتیبان‌گیری
+                </button>
+            </div>
+
+            <!-- Modal Body (Scrollable) -->
+            <div id="settingsModalBody" class="p-4 sm:p-5 overflow-y-auto custom-scrollbar flex-1 space-y-4">
+                <!-- Populated dynamically based on active settings tab -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-4 border-t border-slate-800 flex items-center justify-between gap-2 shrink-0 bg-slate-900/50 rounded-b-2xl">
+                <span class="text-[11px] text-slate-400">تغییرات به صورت خودکار ذخیره می‌شوند</span>
+                <button onclick="closeSettingsModal()" class="px-5 py-2 rounded-xl gold-gradient text-slate-950 font-bold text-xs sm:text-sm transition shadow">
+                    بستن و مشاهده جدول
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Login Modal -->
     <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-        <div class="glass-card border border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl animate-fade-in">
+        <div class="glass-card border border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-bold text-white flex items-center gap-2">
                     <i class="fa-solid fa-user-shield text-amber-400"></i>
@@ -241,7 +303,7 @@
                 </button>
             </div>
             <p class="text-xs text-slate-300 mb-4 leading-relaxed">
-                فقط مدیر تورنمنت امکان ثبت و تغییر نتایج را دارد. سایر کاربران نتایج را به صورت زنده مشاهده می‌کنند.
+                فقط مدیر تورنمنت امکان ثبت نتایج، اضافه کردن بازیکن و چیدمان دورها را دارد.
             </p>
             <form onsubmit="handleLogin(event)" class="space-y-3.5">
                 <div>
@@ -267,34 +329,37 @@
         </div>
     </div>
 
-    <!-- Reset Confirmation Modal -->
+    <!-- 3. Reset Confirmation Modal -->
     <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
         <div class="glass-card border border-rose-500/40 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
             <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center text-2xl mb-4 mx-auto">
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
-            <h3 class="text-lg font-bold text-white text-center mb-2">صفر کردن تمام امتیازات؟</h3>
-            <p class="text-xs text-slate-300 text-center mb-6 leading-relaxed">
-                آیا مطمئن هستید که می‌خواهید تمام نتایج ثبت شده در هر ۵ دور و فینال را پاک کنید و تورنمنت را از صفر شروع کنید؟
+            <h3 class="text-lg font-bold text-white text-center mb-2">صفر کردن نتایج مسابقات؟</h3>
+            <p class="text-xs text-slate-300 text-center mb-5 leading-relaxed">
+                می‌توانید فقط امتیازات ثبت شده را پاک کنید (بازیکنان و دورها حفظ شوند) یا همه چیز را به حالت اولیه برگردانید.
             </p>
-            <div class="flex gap-2.5">
-                <button onclick="confirmResetTournament()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition shadow-lg shadow-rose-600/20">
-                    بله، همه را صفر کن
+            <div class="space-y-2.5">
+                <button onclick="confirmResetScoresOnly()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">
+                    فقط امتیازات را صفر کن (حفظ بازیکنان و دورها)
                 </button>
-                <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition">
-                    لغو
+                <button onclick="confirmFactoryReset()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition">
+                    بازگشت کامل به تنظیمات اولیه (۵ تیم پیش‌فرض)
+                </button>
+                <button onclick="closeResetModal()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition">
+                    انصراف
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Telegram Share & Guide Modal -->
+    <!-- 4. Telegram Share Modal -->
     <div id="telegramModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
         <div class="glass-card border border-sky-500/40 rounded-2xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-bold text-white flex items-center gap-2">
                     <i class="fa-brands fa-telegram text-sky-400 text-2xl"></i>
-                    ارسال و استفاده در تلگرام
+                    ارسال و اشتراک‌گذاری در تلگرام
                 </h3>
                 <button onclick="closeTelegramGuideModal()" class="text-slate-400 hover:text-white w-8 h-8 rounded-lg flex items-center justify-center bg-slate-800/80">
                     <i class="fa-solid fa-xmark"></i>
@@ -302,27 +367,27 @@
             </div>
 
             <div class="space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
-                <div class="p-3.5 rounded-xl bg-sky-500/10 border border-sky-500/25 space-y-2">
-                    <h4 class="font-bold text-sky-300 flex items-center gap-1.5">
+                <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-2">
+                    <h4 class="font-bold text-emerald-300 flex items-center gap-1.5">
                         <i class="fa-solid fa-link"></i>
-                        روش اول: کپی لینک مستقیم حاوی آخرین امتیازات (بدون نیاز به سرور!)
+                        کپی لینک سایت به همراه تمام تغییرات و امتیازات
                     </h4>
                     <p class="text-xs text-slate-300">
-                        حتی اگر فایل را روی هاست‌های رایگان مثل <b>GitHub Pages</b> یا <b>CodePen</b> بگذارید، بعد از اینکه ادمین امتیازها را وارد کرد، با زدن دکمه زیر یک <b>لینک مخصوص</b> ساخته می‌شود که تمام امتیازات داخل خودِ لینک ذخیره شده است! هر کس در تلگرام روی آن بزند، دقیقاً جدول آپدیت‌شده را می‌بیند:
+                        پس از ثبت امتیازات یا تغییر بازیکنان و دورها، این دکمه را بزنید و لینک ساخته شده را در تلگرام بفرستید. هر کس روی آن کلیک کند دقیقاً آخرین نسخه تورنمنت شما را می‌بیند:
                     </p>
                     <button onclick="copyShareableTournamentLink()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20">
                         <i class="fa-solid fa-share-nodes"></i>
-                        <span>کپی لینک سایت به همراه آخرین امتیازات</span>
+                        <span>کپی لینک سایت (حاوی آخرین تغییرات)</span>
                     </button>
                 </div>
 
-                <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 space-y-2">
-                    <h4 class="font-bold text-amber-300 flex items-center gap-1.5">
+                <div class="p-3.5 rounded-xl bg-sky-500/10 border border-sky-500/25 space-y-2">
+                    <h4 class="font-bold text-sky-300 flex items-center gap-1.5">
                         <i class="fa-solid fa-clipboard-list"></i>
-                        ابزار کمکی: کپی متن آماده جدول برای گروه تلگرام
+                        کپی گزارش متنی جدول برای گروه تلگرام
                     </h4>
                     <p class="text-xs text-slate-300">
-                        همچنین مدیر می‌تواند پس از هر دور با زدن دکمه زیر، جدول رده‌بندی و نتایج را به صورت متن مرتب کپی کرده و مستقیماً در گروه تلگرام پیست (Paste) کند:
+                        جدول رده‌بندی و نتایج را به صورت متن مرتب و ایموجی‌دار کپی کنید تا مستقیماً در گروه ارسال شود:
                     </p>
                     <button onclick="copyTelegramReport()" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-sky-500/20">
                         <i class="fa-solid fa-copy"></i>
@@ -333,136 +398,171 @@
 
             <div class="mt-5 pt-3 border-t border-slate-800 flex justify-end">
                 <button onclick="closeTelegramGuideModal()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition">
-                    متوجه شدم
+                    بستن
                 </button>
             </div>
         </div>
     </div>
 
     <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900/95 border border-slate-700 text-white text-xs sm:text-sm font-medium shadow-2xl">
-        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900/95 border border-slate-700 text-white text-xs sm:text-sm font-medium shadow-2xl max-w-[90vw]">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-base shrink-0"></i>
         <span id="toastMsg">تغییرات با موفقیت ذخیره شد</span>
     </div>
 
-    <!-- Firebase SDK & Tournament Application Script -->
+    <!-- Main Application Script -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // --- Tournament Static Structure ---
-        const TEAMS = [
-            { id: 'miyaneh', name: 'میانه', initialOrder: 1 },
-            { id: 'hamedan', name: 'همدان', initialOrder: 2 },
-            { id: 'naein', name: 'نائین', initialOrder: 3 },
-            { id: 'karaj', name: 'کرج', initialOrder: 4 },
-            { id: 'ghasrdasht', name: 'قصردشت', initialOrder: 5 }
-        ];
+        // --- Default Factory State (User's initial 5 teams & 5 rounds) ---
+        function getDefaultTournamentData() {
+            return {
+                title: 'تورنمنت شطرنج',
+                scoring: { win: 3, draw: 1, loss: 0 },
+                teams: [
+                    { id: 'miyaneh', name: 'میانه' },
+                    { id: 'hamedan', name: 'همدان' },
+                    { id: 'naein', name: 'نائین' },
+                    { id: 'karaj', name: 'کرج' },
+                    { id: 'ghasrdasht', name: 'قصردشت' }
+                ],
+                rounds: [
+                    {
+                        id: 'r1',
+                        title: 'دور اول',
+                        matches: [
+                            { id: 'r1_m1', p1: 'miyaneh', p2: 'hamedan' },
+                            { id: 'r1_m2', p1: 'naein', p2: 'karaj' }
+                        ]
+                    },
+                    {
+                        id: 'r2',
+                        title: 'دور دوم',
+                        matches: [
+                            { id: 'r2_m1', p1: 'miyaneh', p2: 'naein' },
+                            { id: 'r2_m2', p1: 'hamedan', p2: 'ghasrdasht' }
+                        ]
+                    },
+                    {
+                        id: 'r3',
+                        title: 'دور سوم',
+                        matches: [
+                            { id: 'r3_m1', p1: 'miyaneh', p2: 'karaj' },
+                            { id: 'r3_m2', p1: 'naein', p2: 'ghasrdasht' }
+                        ]
+                    },
+                    {
+                        id: 'r4',
+                        title: 'دور چهارم',
+                        matches: [
+                            { id: 'r4_m1', p1: 'miyaneh', p2: 'ghasrdasht' },
+                            { id: 'r4_m2', p1: 'hamedan', p2: 'karaj' }
+                        ]
+                    },
+                    {
+                        id: 'r5',
+                        title: 'دور پنجم',
+                        matches: [
+                            { id: 'r5_m1', p1: 'hamedan', p2: 'naein' },
+                            { id: 'r5_m2', p1: 'karaj', p2: 'ghasrdasht' }
+                        ]
+                    }
+                ],
+                matches: {}, // { matchId: 'p1' | 'draw' | 'p2' }
+                tiebreakerWinner: null,
+                updatedAt: Date.now()
+            };
+        }
 
-        const ROUNDS = [
-            {
-                number: 1,
-                title: 'دور اول',
-                bye: 'ghasrdasht',
-                matches: [
-                    { id: 'r1_m1', p1: 'miyaneh', p2: 'hamedan' },
-                    { id: 'r1_m2', p1: 'naein', p2: 'karaj' }
-                ]
-            },
-            {
-                number: 2,
-                title: 'دور دوم',
-                bye: 'karaj',
-                matches: [
-                    { id: 'r2_m1', p1: 'miyaneh', p2: 'naein' },
-                    { id: 'r2_m2', p1: 'hamedan', p2: 'ghasrdasht' }
-                ]
-            },
-            {
-                number: 3,
-                title: 'دور سوم',
-                bye: 'hamedan',
-                matches: [
-                    { id: 'r3_m1', p1: 'miyaneh', p2: 'karaj' },
-                    { id: 'r3_m2', p1: 'naein', p2: 'ghasrdasht' }
-                ]
-            },
-            {
-                number: 4,
-                title: 'دور چهارم',
-                bye: 'naein',
-                matches: [
-                    { id: 'r4_m1', p1: 'miyaneh', p2: 'ghasrdasht' },
-                    { id: 'r4_m2', p1: 'hamedan', p2: 'karaj' }
-                ]
-            },
-            {
-                number: 5,
-                title: 'دور پنجم',
-                bye: 'miyaneh',
-                matches: [
-                    { id: 'r5_m1', p1: 'hamedan', p2: 'naein' },
-                    { id: 'r5_m2', p1: 'karaj', p2: 'ghasrdasht' }
-                ]
-            }
-        ];
-
-        // --- Application State ---
+        // --- App State ---
         let isAdmin = false;
-        let activeRound = 1;
-        let tournamentData = {
-            matches: {},        // e.g. { r1_m1: 'p1' | 'draw' | 'p2' | null }
-            tiebreakerWinner: null, // teamId if tiebreaker is played
-            updatedAt: null
-        };
+        let activeRoundId = 'r1'; // can be a round.id or 'all'
+        let currentSettingsTab = 'players';
+        let tournamentData = getDefaultTournamentData();
 
         let db = null;
         let auth = null;
         let currentUser = null;
         let appId = typeof __app_id !== 'undefined' ? __app_id : 'default-chess-tournament-app';
+        const LOCAL_STORAGE_KEY = 'chess_tournament_pro_v2';
 
-        // Helper to get team name by ID
-        function getTeamName(id) {
-            const t = TEAMS.find(item => item.id === id);
-            return t ? t.name : id;
+        // --- Utility Helpers ---
+        function generateId(prefix = 'id') {
+            return prefix + '_' + Math.random().toString(36).substring(2, 8);
         }
 
-        // Convert numbers to Persian digits
+        function getTeamName(id) {
+            const t = (tournamentData.teams || []).find(item => item.id === id);
+            return t ? t.name : 'نامشخص';
+        }
+
         function toPersianNum(num) {
             const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
             return String(num).replace(/\d/g, x => persianDigits[x]);
         }
 
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function normalizeTournamentData(raw) {
+            const def = getDefaultTournamentData();
+            if (!raw || typeof raw !== 'object') return def;
+            return {
+                title: typeof raw.title === 'string' && raw.title.trim() ? raw.title : def.title,
+                scoring: {
+                    win: Number.isFinite(Number(raw.scoring?.win)) ? Number(raw.scoring.win) : 3,
+                    draw: Number.isFinite(Number(raw.scoring?.draw)) ? Number(raw.scoring.draw) : 1,
+                    loss: Number.isFinite(Number(raw.scoring?.loss)) ? Number(raw.scoring.loss) : 0
+                },
+                teams: Array.isArray(raw.teams) && raw.teams.length > 0 ? raw.teams : def.teams,
+                rounds: Array.isArray(raw.rounds) ? raw.rounds : def.rounds,
+                matches: raw.matches && typeof raw.matches === 'object' ? raw.matches : {},
+                tiebreakerWinner: raw.tiebreakerWinner || null,
+                updatedAt: raw.updatedAt || Date.now()
+            };
+        }
+
         // Toast Helper
+        let toastTimer = null;
         function showToast(msg, isError = false) {
             const toast = document.getElementById('toast');
             const icon = document.getElementById('toastIcon');
             const text = document.getElementById('toastMsg');
 
             text.textContent = msg;
-            if (isError) {
-                icon.className = 'fa-solid fa-circle-exclamation text-rose-400 text-base';
-            } else {
-                icon.className = 'fa-solid fa-circle-check text-emerald-400 text-base';
-            }
+            icon.className = isError
+                ? 'fa-solid fa-circle-exclamation text-rose-400 text-base shrink-0'
+                : 'fa-solid fa-circle-check text-emerald-400 text-base shrink-0';
 
             toast.classList.remove('hidden');
             toast.classList.add('flex');
-            setTimeout(() => {
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
                 toast.classList.add('hidden');
                 toast.classList.remove('flex');
-            }, 3000);
+            }, 3200);
         }
 
-        // --- Calculate Standings & Tiebreaker Status ---
+        // --- Calculate Standings & Tiebreaker ---
         function computeTournamentStats() {
             const stats = {};
-            TEAMS.forEach(t => {
+            const teams = tournamentData.teams || [];
+            const rounds = tournamentData.rounds || [];
+            const sc = tournamentData.scoring || { win: 3, draw: 1, loss: 0 };
+
+            teams.forEach((t, index) => {
                 stats[t.id] = {
                     id: t.id,
                     name: t.name,
-                    initialOrder: t.initialOrder,
+                    initialOrder: index,
                     played: 0,
                     wins: 0,
                     draws: 0,
@@ -471,10 +571,13 @@
                 };
             });
 
+            let totalMatchesCount = 0;
             let completedMatchesCount = 0;
 
-            ROUNDS.forEach(round => {
-                round.matches.forEach(m => {
+            rounds.forEach(round => {
+                (round.matches || []).forEach(m => {
+                    if (!stats[m.p1] || !stats[m.p2]) return;
+                    totalMatchesCount++;
                     const res = tournamentData.matches ? tournamentData.matches[m.id] : null;
                     if (res === 'p1' || res === 'p2' || res === 'draw') {
                         completedMatchesCount++;
@@ -483,27 +586,24 @@
 
                         if (res === 'p1') {
                             stats[m.p1].wins++;
-                            stats[m.p1].points += 3;
+                            stats[m.p1].points += sc.win;
                             stats[m.p2].losses++;
+                            stats[m.p2].points += sc.loss;
                         } else if (res === 'p2') {
                             stats[m.p2].wins++;
-                            stats[m.p2].points += 3;
+                            stats[m.p2].points += sc.win;
                             stats[m.p1].losses++;
+                            stats[m.p1].points += sc.loss;
                         } else if (res === 'draw') {
                             stats[m.p1].draws++;
-                            stats[m.p1].points += 1;
+                            stats[m.p1].points += sc.draw;
                             stats[m.p2].draws++;
-                            stats[m.p2].points += 1;
+                            stats[m.p2].points += sc.draw;
                         }
                     }
                 });
             });
 
-            // Sort standings:
-            // 1. Points descending
-            // 2. If tiebreaker winner exists between top tied teams, put tiebreaker winner first
-            // 3. Wins descending
-            // 4. Initial list order
             const sorted = Object.values(stats).sort((a, b) => {
                 if (b.points !== a.points) return b.points - a.points;
                 if (tournamentData.tiebreakerWinner) {
@@ -514,16 +614,15 @@
                 return a.initialOrder - b.initialOrder;
             });
 
-            const allRegularDone = completedMatchesCount === 10;
+            const allRegularDone = totalMatchesCount > 0 && completedMatchesCount === totalMatchesCount;
             const first = sorted[0];
             const second = sorted[1];
-            const isTopTied = first && second && (first.points === second.points) && first.points > 0;
-
-            // Tiebreaker is triggered when all 10 matches of the 5 rounds are complete AND #1 and #2 have equal points (or if admin already recorded a tiebreaker when they were tied)
+            const isTopTied = Boolean(first && second && (first.points === second.points) && completedMatchesCount > 0);
             const needsTiebreaker = isTopTied && (allRegularDone || Boolean(tournamentData.tiebreakerWinner));
 
             return {
                 sorted,
+                totalMatchesCount,
                 completedMatchesCount,
                 allRegularDone,
                 isTopTied,
@@ -532,36 +631,48 @@
             };
         }
 
-        // --- Render UI ---
+        // --- Render Main UI ---
         function renderAll() {
+            const rounds = tournamentData.rounds || [];
+            if (activeRoundId !== 'all' && !rounds.some(r => r.id === activeRoundId)) {
+                activeRoundId = rounds.length > 0 ? rounds[0].id : 'all';
+            }
+
             const calc = computeTournamentStats();
-            renderHeaderControls();
+            renderHeader();
             renderStandings(calc);
-            renderRoundTabs(calc);
+            renderRoundTabs();
             renderRoundMatches();
             renderTiebreakerAndChampion(calc);
         }
 
-        function renderHeaderControls() {
+        function renderHeader() {
+            const sc = tournamentData.scoring || { win: 3, draw: 1, loss: 0 };
+            document.getElementById('headerTitle').textContent = tournamentData.title || 'تورنمنت شطرنج';
+            document.title = tournamentData.title || 'تورنمنت شطرنج';
+            document.getElementById('headerSubtitle').textContent =
+                `${toPersianNum(tournamentData.teams.length)} بازیکن • ${toPersianNum(tournamentData.rounds.length)} دور (برد: ${toPersianNum(sc.win)} | مساوی: ${toPersianNum(sc.draw)} | باخت: ${toPersianNum(sc.loss)})`;
+
             const loginBtn = document.getElementById('loginBtn');
             const logoutBtn = document.getElementById('logoutBtn');
             const resetBtn = document.getElementById('resetBtn');
-            const adminBadge = document.getElementById('adminBadge');
+            const settingsBtn = document.getElementById('settingsBtn');
+            const adminQuickBar = document.getElementById('adminQuickBar');
             const viewerNotice = document.getElementById('viewerNotice');
 
             if (isAdmin) {
                 loginBtn.classList.add('hidden');
                 logoutBtn.classList.remove('hidden');
                 resetBtn.classList.remove('hidden');
-                adminBadge.classList.remove('hidden');
-                adminBadge.classList.add('flex');
-                viewerNotice.innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-400"></i><span class="text-amber-300 font-medium">روی نتیجه هر بازی کلیک کنید تا ذخیره شود</span>`;
+                settingsBtn.classList.remove('hidden');
+                adminQuickBar.classList.remove('hidden');
+                viewerNotice.innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-400"></i><span class="text-amber-300 font-medium">روی نتیجه هر بازی کلیک کنید</span>`;
             } else {
                 loginBtn.classList.remove('hidden');
                 logoutBtn.classList.add('hidden');
                 resetBtn.classList.add('hidden');
-                adminBadge.classList.add('hidden');
-                adminBadge.classList.remove('flex');
+                settingsBtn.classList.add('hidden');
+                adminQuickBar.classList.add('hidden');
                 viewerNotice.innerHTML = `<i class="fa-solid fa-eye text-sky-400"></i><span>حالت تماشاگر (برای ثبت امتیاز وارد شوید)</span>`;
             }
         }
@@ -569,202 +680,270 @@
         function renderStandings(calc) {
             const tbody = document.getElementById('standingsBody');
             const countBadge = document.getElementById('completedCountBadge');
-            countBadge.textContent = `${toPersianNum(calc.completedMatchesCount)} از ۱۰ بازی`;
+            const pointLegend = document.getElementById('pointLegend');
+            const sc = tournamentData.scoring || { win: 3, draw: 1, loss: 0 };
 
-            tbody.innerHTML = calc.sorted.map((team, idx) => {
-                const rank = idx + 1;
-                let rankBadge = `<span class="w-6 h-6 rounded-lg bg-slate-800 text-slate-400 inline-flex items-center justify-center text-xs font-bold">${toPersianNum(rank)}</span>`;
-                let rowClass = "hover:bg-slate-800/40 transition";
+            countBadge.textContent = `${toPersianNum(calc.completedMatchesCount)} از ${toPersianNum(calc.totalMatchesCount)} بازی`;
 
-                if (rank === 1 && team.points > 0) {
-                    rankBadge = `<span class="w-6 h-6 rounded-lg gold-gradient text-slate-950 inline-flex items-center justify-center text-xs font-black shadow"><i class="fa-solid fa-trophy text-[11px]"></i></span>`;
-                    rowClass = "bg-amber-500/5 hover:bg-amber-500/10 transition";
-                } else if (rank === 2 && team.points > 0) {
-                    rankBadge = `<span class="w-6 h-6 rounded-lg bg-slate-300 text-slate-900 inline-flex items-center justify-center text-xs font-black">${toPersianNum(2)}</span>`;
-                } else if (rank === 3 && team.points > 0) {
-                    rankBadge = `<span class="w-6 h-6 rounded-lg bg-amber-700/80 text-amber-100 inline-flex items-center justify-center text-xs font-bold">${toPersianNum(3)}</span>`;
-                }
+            if (calc.sorted.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400 text-xs">هنوز بازیکنی ثبت نشده است.</td></tr>`;
+            } else {
+                tbody.innerHTML = calc.sorted.map((team, idx) => {
+                    const rank = idx + 1;
+                    let rankBadge = `<span class="w-6 h-6 rounded-lg bg-slate-800 text-slate-400 inline-flex items-center justify-center text-xs font-bold">${toPersianNum(rank)}</span>`;
+                    let rowClass = "hover:bg-slate-800/40 transition";
 
-                const isTieWinner = tournamentData.tiebreakerWinner === team.id && calc.needsTiebreaker;
+                    if (rank === 1 && calc.completedMatchesCount > 0) {
+                        rankBadge = `<span class="w-6 h-6 rounded-lg gold-gradient text-slate-950 inline-flex items-center justify-center text-xs font-black shadow"><i class="fa-solid fa-trophy text-[11px]"></i></span>`;
+                        rowClass = "bg-amber-500/5 hover:bg-amber-500/10 transition";
+                    } else if (rank === 2 && calc.completedMatchesCount > 0) {
+                        rankBadge = `<span class="w-6 h-6 rounded-lg bg-slate-300 text-slate-900 inline-flex items-center justify-center text-xs font-black">${toPersianNum(2)}</span>`;
+                    } else if (rank === 3 && calc.completedMatchesCount > 0) {
+                        rankBadge = `<span class="w-6 h-6 rounded-lg bg-amber-700/80 text-amber-100 inline-flex items-center justify-center text-xs font-bold">${toPersianNum(3)}</span>`;
+                    }
 
-                return `
-                    <tr class="${rowClass}">
-                        <td class="py-3 px-2 text-center">${rankBadge}</td>
-                        <td class="py-3 px-2 font-bold text-white flex items-center gap-1.5">
-                            <span>${team.name}</span>
-                            ${isTieWinner ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold">برنده فینال</span>` : ''}
-                        </td>
-                        <td class="py-3 px-1.5 text-center text-slate-300 font-medium">${toPersianNum(team.played)}</td>
-                        <td class="py-3 px-1.5 text-center text-emerald-400 font-medium">${toPersianNum(team.wins)}</td>
-                        <td class="py-3 px-1.5 text-center text-sky-400 font-medium">${toPersianNum(team.draws)}</td>
-                        <td class="py-3 px-1.5 text-center text-rose-400 font-medium">${toPersianNum(team.losses)}</td>
-                        <td class="py-3 px-2 text-center">
-                            <span class="inline-block min-w-[2rem] py-0.5 px-2 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-black text-sm">
-                                ${toPersianNum(team.points)}
-                            </span>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
+                    const isTieWinner = tournamentData.tiebreakerWinner === team.id && calc.needsTiebreaker;
+
+                    return `
+                        <tr class="${rowClass}">
+                            <td class="py-3 px-2 text-center">${rankBadge}</td>
+                            <td class="py-3 px-2 font-bold text-white">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span>${escapeHtml(team.name)}</span>
+                                    ${isTieWinner ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold">برنده فینال</span>` : ''}
+                                </div>
+                            </td>
+                            <td class="py-3 px-1.5 text-center text-slate-300 font-medium">${toPersianNum(team.played)}</td>
+                            <td class="py-3 px-1.5 text-center text-emerald-400 font-medium">${toPersianNum(team.wins)}</td>
+                            <td class="py-3 px-1.5 text-center text-sky-400 font-medium">${toPersianNum(team.draws)}</td>
+                            <td class="py-3 px-1.5 text-center text-rose-400 font-medium">${toPersianNum(team.losses)}</td>
+                            <td class="py-3 px-2 text-center">
+                                <span class="inline-block min-w-[2rem] py-0.5 px-2 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-black text-sm">
+                                    ${toPersianNum(team.points)}
+                                </span>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            pointLegend.innerHTML = `
+                <div class="flex items-center gap-3 flex-wrap">
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> برد: ${toPersianNum(sc.win)}</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-400"></span> مساوی: ${toPersianNum(sc.draw)}</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-400"></span> باخت: ${toPersianNum(sc.loss)}</span>
+                </div>
+                <span class="text-[11px] text-slate-500">ذخیره خودکار</span>
+            `;
         }
 
-        function renderRoundTabs(calc) {
+        function renderRoundTabs() {
             const container = document.getElementById('roundTabs');
-            container.innerHTML = ROUNDS.map(r => {
-                const m1Done = Boolean(tournamentData.matches?.[r.matches[0].id]);
-                const m2Done = Boolean(tournamentData.matches?.[r.matches[1].id]);
-                const allDone = m1Done && m2Done;
-                const isActive = activeRound === r.number;
+            const rounds = tournamentData.rounds || [];
+
+            if (rounds.length === 0) {
+                container.innerHTML = `<span class="text-xs text-slate-400 py-1">هیچ دوری تعریف نشده است.</span>`;
+                return;
+            }
+
+            const tabsHtml = rounds.map(r => {
+                const matches = r.matches || [];
+                const doneCount = matches.filter(m => Boolean(tournamentData.matches?.[m.id])).length;
+                const allDone = matches.length > 0 && doneCount === matches.length;
+                const isActive = activeRoundId === r.id;
 
                 return `
-                    <button onclick="selectRound(${r.number})" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2 ${
+                    <button onclick="selectRound('${r.id}')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2 ${
                         isActive 
                             ? 'gold-gradient text-slate-950 shadow-md shadow-amber-500/15' 
                             : 'bg-slate-800/80 hover:bg-slate-800 text-slate-300 border border-slate-700/70'
                     }">
-                        <span>${r.title}</span>
+                        <span>${escapeHtml(r.title)}</span>
                         ${allDone 
                             ? `<i class="fa-solid fa-circle-check ${isActive ? 'text-slate-950' : 'text-emerald-400'} text-xs"></i>` 
-                            : `<span class="w-2 h-2 rounded-full ${m1Done || m2Done ? 'bg-amber-400' : 'bg-slate-600'}"></span>`
+                            : `<span class="w-2 h-2 rounded-full ${doneCount > 0 ? 'bg-amber-400' : 'bg-slate-600'}"></span>`
                         }
                     </button>
                 `;
             }).join('');
+
+            const allTabBtn = `
+                <button onclick="selectRound('all')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 ${
+                    activeRoundId === 'all'
+                        ? 'bg-sky-500 text-slate-950 shadow-md'
+                        : 'bg-slate-800/80 hover:bg-slate-800 text-sky-300 border border-slate-700/70'
+                }">
+                    <i class="fa-solid fa-layer-group text-xs"></i>
+                    <span>همه دورها</span>
+                </button>
+            `;
+
+            container.innerHTML = tabsHtml + allTabBtn;
         }
 
-        function renderRoundMatches() {
-            const round = ROUNDS.find(r => r.number === activeRound);
-            const container = document.getElementById('roundContent');
-            if (!round) return;
+        function buildSingleRoundHtml(round, showRoundHeader = false) {
+            const sc = tournamentData.scoring || { win: 3, draw: 1, loss: 0 };
+            const matches = round.matches || [];
+            const playingTeamIds = new Set();
 
-            const matchesHtml = round.matches.map((m, idx) => {
-                const currentRes = tournamentData.matches?.[m.id] || null;
-                const p1Name = getTeamName(m.p1);
-                const p2Name = getTeamName(m.p2);
+            const matchesHtml = matches.length === 0
+                ? `<div class="rounded-xl bg-slate-900/50 border border-dashed border-slate-700 p-6 text-center text-xs text-slate-400">
+                        هنوز مسابقه‌ای برای این دور ثبت نشده است.
+                        ${isAdmin ? `<br><button onclick="openSettingsModal('rounds')" class="mt-2 px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 font-bold hover:bg-amber-500/30 transition">افزودن مسابقه در پنل مدیریت</button>` : ''}
+                   </div>`
+                : matches.map((m, idx) => {
+                    playingTeamIds.add(m.p1);
+                    playingTeamIds.add(m.p2);
 
-                // Badge text for current status
-                let statusBadge = `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">برگزار نشده</span>`;
-                if (currentRes === 'p1') {
-                    statusBadge = `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">برد ${p1Name} (+۳ امتیاز)</span>`;
-                } else if (currentRes === 'p2') {
-                    statusBadge = `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">برد ${p2Name} (+۳ امتیاز)</span>`;
-                } else if (currentRes === 'draw') {
-                    statusBadge = `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 font-semibold">مساوی (هر کدام +۱ امتیاز)</span>`;
-                }
+                    const currentRes = tournamentData.matches?.[m.id] || null;
+                    const p1Name = escapeHtml(getTeamName(m.p1));
+                    const p2Name = escapeHtml(getTeamName(m.p2));
 
-                // Interactive buttons for Admin vs Read-only display for Viewers
-                let actionArea = '';
-                if (isAdmin) {
-                    actionArea = `
-                        <div class="mt-3 pt-3 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-[11px] text-slate-400">ثبت نتیجه توسط مدیر:</span>
-                            <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
-                                <button onclick="setMatchResult('${m.id}', 'p1')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition border ${
-                                    currentRes === 'p1' 
-                                        ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg shadow-emerald-500/20' 
-                                        : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
-                                }">
-                                    برد ${p1Name}
-                                </button>
-                                <button onclick="setMatchResult('${m.id}', 'draw')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition border ${
-                                    currentRes === 'draw' 
-                                        ? 'bg-sky-400 text-slate-950 border-sky-300 shadow-lg shadow-sky-400/20' 
-                                        : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
-                                }">
-                                    مساوی
-                                </button>
-                                <button onclick="setMatchResult('${m.id}', 'p2')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition border ${
-                                    currentRes === 'p2' 
-                                        ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg shadow-emerald-500/20' 
-                                        : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
-                                }">
-                                    برد ${p2Name}
-                                </button>
-                                ${currentRes ? `
-                                    <button onclick="setMatchResult('${m.id}', null)" class="px-2.5 py-1.5 rounded-lg text-xs bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition" title="پاک کردن نتیجه این بازی">
-                                        <i class="fa-solid fa-trash-can"></i>
+                    let statusBadge = `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">برگزار نشده</span>`;
+                    if (currentRes === 'p1') {
+                        statusBadge = `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">برد ${p1Name}</span>`;
+                    } else if (currentRes === 'p2') {
+                        statusBadge = `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">برد ${p2Name}</span>`;
+                    } else if (currentRes === 'draw') {
+                        statusBadge = `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 font-semibold">مساوی</span>`;
+                    }
+
+                    let actionArea = '';
+                    if (isAdmin) {
+                        actionArea = `
+                            <div class="mt-3 pt-3 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-[11px] text-slate-400">ثبت نتیجه:</span>
+                                <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
+                                    <button onclick="setMatchResult('${m.id}', 'p1')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition border ${
+                                        currentRes === 'p1' 
+                                            ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg shadow-emerald-500/20' 
+                                            : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
+                                    }">
+                                        برد ${p1Name}
                                     </button>
-                                ` : ''}
+                                    <button onclick="setMatchResult('${m.id}', 'draw')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition border ${
+                                        currentRes === 'draw' 
+                                            ? 'bg-sky-400 text-slate-950 border-sky-300 shadow-lg shadow-sky-400/20' 
+                                            : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
+                                    }">
+                                        مساوی
+                                    </button>
+                                    <button onclick="setMatchResult('${m.id}', 'p2')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition border ${
+                                        currentRes === 'p2' 
+                                            ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg shadow-emerald-500/20' 
+                                            : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
+                                    }">
+                                        برد ${p2Name}
+                                    </button>
+                                    ${currentRes ? `
+                                        <button onclick="setMatchResult('${m.id}', null)" class="px-2.5 py-1.5 rounded-lg text-xs bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition" title="پاک کردن نتیجه">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    ` : ''}
+                                </div>
                             </div>
+                        `;
+                    }
+
+                    return `
+                        <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-4 shadow-sm hover:border-slate-700/80 transition">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold text-slate-400 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-chess-knight text-amber-400"></i>
+                                    میز شماره ${toPersianNum(idx + 1)}
+                                </span>
+                                ${statusBadge}
+                            </div>
+
+                            <div class="grid grid-cols-7 items-center gap-2 text-center py-1.5">
+                                <div class="col-span-3 flex flex-col items-center p-2.5 rounded-xl border ${
+                                    currentRes === 'p1' 
+                                        ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300' 
+                                        : currentRes === 'draw'
+                                        ? 'bg-sky-500/10 border-sky-500/30 text-sky-200'
+                                        : 'bg-slate-800/50 border-slate-800 text-white'
+                                }">
+                                    <span class="text-sm sm:text-base font-extrabold break-words">${p1Name}</span>
+                                    <span class="text-[11px] mt-1 font-bold ${
+                                        currentRes === 'p1' ? 'text-emerald-400' : currentRes === 'draw' ? 'text-sky-400' : 'text-slate-400'
+                                    }">
+                                        ${currentRes === 'p1' ? `+${toPersianNum(sc.win)} امتیاز` : currentRes === 'draw' ? `+${toPersianNum(sc.draw)} امتیاز` : currentRes === 'p2' ? `${toPersianNum(sc.loss)} امتیاز` : '---'}
+                                    </span>
+                                </div>
+
+                                <div class="col-span-1 flex flex-col items-center justify-center">
+                                    <span class="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-xs font-black flex items-center justify-center">
+                                        VS
+                                    </span>
+                                </div>
+
+                                <div class="col-span-3 flex flex-col items-center p-2.5 rounded-xl border ${
+                                    currentRes === 'p2' 
+                                        ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300' 
+                                        : currentRes === 'draw'
+                                        ? 'bg-sky-500/10 border-sky-500/30 text-sky-200'
+                                        : 'bg-slate-800/50 border-slate-800 text-white'
+                                }">
+                                    <span class="text-sm sm:text-base font-extrabold break-words">${p2Name}</span>
+                                    <span class="text-[11px] mt-1 font-bold ${
+                                        currentRes === 'p2' ? 'text-emerald-400' : currentRes === 'draw' ? 'text-sky-400' : 'text-slate-400'
+                                    }">
+                                        ${currentRes === 'p2' ? `+${toPersianNum(sc.win)} امتیاز` : currentRes === 'draw' ? `+${toPersianNum(sc.draw)} امتیاز` : currentRes === 'p1' ? `${toPersianNum(sc.loss)} امتیاز` : '---'}
+                                    </span>
+                                </div>
+                            </div>
+                            ${actionArea}
                         </div>
                     `;
-                }
+                }).join('');
 
-                return `
-                    <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-4 shadow-sm hover:border-slate-700/80 transition">
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="text-xs font-semibold text-slate-400 flex items-center gap-1.5">
-                                <i class="fa-solid fa-chess-knight text-amber-400"></i>
-                                میز شماره ${toPersianNum(idx + 1)}
-                            </span>
-                            ${statusBadge}
-                        </div>
-
-                        <div class="grid grid-cols-7 items-center gap-2 text-center py-2">
-                            <!-- Player 1 -->
-                            <div class="col-span-3 flex flex-col items-center p-2.5 rounded-xl border ${
-                                currentRes === 'p1' 
-                                    ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300' 
-                                    : currentRes === 'draw'
-                                    ? 'bg-sky-500/10 border-sky-500/30 text-sky-200'
-                                    : 'bg-slate-800/50 border-slate-800 text-white'
-                            }">
-                                <span class="text-base sm:text-lg font-extrabold">${p1Name}</span>
-                                <span class="text-[11px] mt-1 font-bold ${
-                                    currentRes === 'p1' ? 'text-emerald-400' : currentRes === 'draw' ? 'text-sky-400' : 'text-slate-400'
-                                }">
-                                    ${currentRes === 'p1' ? '+۳ امتیاز' : currentRes === 'draw' ? '+۱ امتیاز' : currentRes === 'p2' ? '۰ امتیاز' : '---'}
-                                </span>
-                            </div>
-
-                            <!-- VS Divider -->
-                            <div class="col-span-1 flex flex-col items-center justify-center">
-                                <span class="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-xs font-black flex items-center justify-center">
-                                    VS
-                                </span>
-                            </div>
-
-                            <!-- Player 2 -->
-                            <div class="col-span-3 flex flex-col items-center p-2.5 rounded-xl border ${
-                                currentRes === 'p2' 
-                                    ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300' 
-                                    : currentRes === 'draw'
-                                    ? 'bg-sky-500/10 border-sky-500/30 text-sky-200'
-                                    : 'bg-slate-800/50 border-slate-800 text-white'
-                            }">
-                                <span class="text-base sm:text-lg font-extrabold">${p2Name}</span>
-                                <span class="text-[11px] mt-1 font-bold ${
-                                    currentRes === 'p2' ? 'text-emerald-400' : currentRes === 'draw' ? 'text-sky-400' : 'text-slate-400'
-                                }">
-                                    ${currentRes === 'p2' ? '+۳ امتیاز' : currentRes === 'draw' ? '+۱ امتیاز' : currentRes === 'p1' ? '۰ امتیاز' : '---'}
-                                </span>
-                            </div>
-                        </div>
-
-                        ${actionArea}
-                    </div>
-                `;
-            }).join('');
-
-            // Bye Card
-            const byeHtml = `
-                <div class="rounded-xl bg-amber-500/5 border border-amber-500/20 p-3.5 flex items-center justify-between">
+            // Automatically detect resting (bye) players who aren't playing in this round
+            const restingTeams = (tournamentData.teams || []).filter(t => !playingTeamIds.has(t.id));
+            const byeHtml = restingTeams.length > 0 && matches.length > 0 ? `
+                <div class="rounded-xl bg-amber-500/5 border border-amber-500/20 p-3 flex items-center justify-between gap-2 flex-wrap">
                     <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
                             <i class="fa-solid fa-mug-hot text-sm"></i>
                         </div>
                         <div>
-                            <span class="text-xs text-slate-400 block">استراحت این دور:</span>
-                            <span class="text-sm font-bold text-amber-300">${getTeamName(round.bye)}</span>
+                            <span class="text-[11px] text-slate-400 block">استراحت در ${escapeHtml(round.title)}:</span>
+                            <span class="text-xs sm:text-sm font-bold text-amber-300">${restingTeams.map(t => escapeHtml(t.name)).join(' ، ')}</span>
                         </div>
                     </div>
-                    <span class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800/80 text-slate-400 border border-slate-700/60">
-                        بدون بازی در ${round.title}
-                    </span>
+                </div>
+            ` : '';
+
+            return `
+                <div class="space-y-3">
+                    ${showRoundHeader ? `<h3 class="text-sm font-black text-amber-400 flex items-center gap-2 pt-2 border-t border-slate-800 first:border-t-0 first:pt-0"><i class="fa-solid fa-flag"></i> ${escapeHtml(round.title)}</h3>` : ''}
+                    ${matchesHtml}
+                    ${byeHtml}
                 </div>
             `;
+        }
 
-            container.innerHTML = matchesHtml + byeHtml;
+        function renderRoundMatches() {
+            const container = document.getElementById('roundContent');
+            const rounds = tournamentData.rounds || [];
+
+            if (rounds.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-slate-400 text-sm">
+                        هیچ دوری وجود ندارد.
+                        ${isAdmin ? `<br><button onclick="openSettingsModal('rounds')" class="mt-3 px-4 py-2 rounded-xl gold-gradient text-slate-950 font-bold text-xs">ساخت دورها و قرعه‌کشی</button>` : ''}
+                    </div>
+                `;
+                return;
+            }
+
+            if (activeRoundId === 'all') {
+                container.innerHTML = rounds.map(r => buildSingleRoundHtml(r, true)).join('');
+            } else {
+                const round = rounds.find(r => r.id === activeRoundId);
+                if (round) {
+                    container.innerHTML = buildSingleRoundHtml(round, false);
+                }
+            }
         }
 
         function renderTiebreakerAndChampion(calc) {
@@ -776,11 +955,8 @@
 
             const [first, second] = calc.topTwo;
 
-            // Show Tiebreaker Section if needed
             if (calc.needsTiebreaker && first && second) {
                 tiebreakerSection.classList.remove('hidden');
-
-                // Identify the two tied contenders consistently
                 const contenders = [first, second].sort((a, b) => a.initialOrder - b.initialOrder);
                 const c1 = contenders[0];
                 const c2 = contenders[1];
@@ -790,21 +966,17 @@
                 if (isAdmin) {
                     adminButtons = `
                         <div class="mt-4 pt-3 border-t border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-xs text-amber-300 font-medium">انتخاب برنده فینال تک‌حذفی توسط مدیر:</span>
+                            <span class="text-xs text-amber-300 font-medium">انتخاب برنده فینال تک‌حذفی:</span>
                             <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                                 <button onclick="setTiebreakerWinner('${c1.id}')" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-bold transition ${
-                                    winnerId === c1.id 
-                                        ? 'gold-gradient text-slate-950 shadow-lg' 
-                                        : 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-600'
+                                    winnerId === c1.id ? 'gold-gradient text-slate-950 shadow-lg' : 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-600'
                                 }">
-                                    قهرمانی ${c1.name}
+                                    قهرمانی ${escapeHtml(c1.name)}
                                 </button>
                                 <button onclick="setTiebreakerWinner('${c2.id}')" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-bold transition ${
-                                    winnerId === c2.id 
-                                        ? 'gold-gradient text-slate-950 shadow-lg' 
-                                        : 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-600'
+                                    winnerId === c2.id ? 'gold-gradient text-slate-950 shadow-lg' : 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-600'
                                 }">
-                                    قهرمانی ${c2.name}
+                                    قهرمانی ${escapeHtml(c2.name)}
                                 </button>
                                 ${winnerId ? `
                                     <button onclick="setTiebreakerWinner(null)" class="px-3 py-2 rounded-xl text-xs bg-rose-500/20 text-rose-300 border border-rose-500/30">
@@ -822,27 +994,25 @@
                             <div class="col-span-3 p-3 rounded-xl border ${
                                 winnerId === c1.id ? 'bg-amber-500/20 border-amber-400 text-amber-300' : 'bg-slate-800/70 border-slate-700 text-white'
                             }">
-                                <div class="text-lg sm:text-xl font-black flex items-center justify-center gap-1.5">
+                                <div class="text-base sm:text-xl font-black flex items-center justify-center gap-1.5">
                                     ${winnerId === c1.id ? '<i class="fa-solid fa-crown text-amber-400"></i>' : ''}
-                                    <span>${c1.name}</span>
+                                    <span>${escapeHtml(c1.name)}</span>
                                 </div>
-                                <span class="text-xs text-slate-400 mt-1 block">${toPersianNum(c1.points)} امتیاز در جدول</span>
+                                <span class="text-xs text-slate-400 mt-1 block">${toPersianNum(c1.points)} امتیاز</span>
                             </div>
 
                             <div class="col-span-1 flex flex-col items-center">
-                                <span class="w-9 h-9 rounded-full gold-gradient text-slate-950 font-black text-xs flex items-center justify-center shadow">
-                                    فینال
-                                </span>
+                                <span class="w-9 h-9 rounded-full gold-gradient text-slate-950 font-black text-xs flex items-center justify-center shadow">فینال</span>
                             </div>
 
                             <div class="col-span-3 p-3 rounded-xl border ${
                                 winnerId === c2.id ? 'bg-amber-500/20 border-amber-400 text-amber-300' : 'bg-slate-800/70 border-slate-700 text-white'
                             }">
-                                <div class="text-lg sm:text-xl font-black flex items-center justify-center gap-1.5">
+                                <div class="text-base sm:text-xl font-black flex items-center justify-center gap-1.5">
                                     ${winnerId === c2.id ? '<i class="fa-solid fa-crown text-amber-400"></i>' : ''}
-                                    <span>${c2.name}</span>
+                                    <span>${escapeHtml(c2.name)}</span>
                                 </div>
-                                <span class="text-xs text-slate-400 mt-1 block">${toPersianNum(c2.points)} امتیاز در جدول</span>
+                                <span class="text-xs text-slate-400 mt-1 block">${toPersianNum(c2.points)} امتیاز</span>
                             </div>
                         </div>
                         ${adminButtons}
@@ -852,16 +1022,14 @@
                 tiebreakerSection.classList.add('hidden');
             }
 
-            // Show Champion Banner if all 10 matches are finished AND (no tie at #1 OR tiebreaker winner is chosen)
-            if (calc.allRegularDone && first && first.points > 0) {
+            if (calc.allRegularDone && first) {
                 if (!calc.isTopTied) {
                     championBanner.classList.remove('hidden');
                     championName.textContent = `قهرمان: ${first.name}`;
-                    championSubtext.textContent = `با کسب مقتدرانه ${toPersianNum(first.points)} امتیاز در پایان ۵ دور مسابقات`;
+                    championSubtext.textContent = `با کسب مقتدرانه ${toPersianNum(first.points)} امتیاز در پایان ${toPersianNum(tournamentData.rounds.length)} دور مسابقات`;
                 } else if (tournamentData.tiebreakerWinner) {
-                    const champTeam = getTeamName(tournamentData.tiebreakerWinner);
                     championBanner.classList.remove('hidden');
-                    championName.textContent = `قهرمان: ${champTeam}`;
+                    championName.textContent = `قهرمان: ${getTeamName(tournamentData.tiebreakerWinner)}`;
                     championSubtext.textContent = `با پیروزی در دیدار فینال تک‌حذفی (تای‌بریک) پس از کسب ${toPersianNum(first.points)} امتیاز`;
                 } else {
                     championBanner.classList.add('hidden');
@@ -871,114 +1039,557 @@
             }
         }
 
-        // --- Cloud Persistence (Firestore) ---
-        async function saveTournamentToCloud(newData) {
-            // Always update URL hash so the current URL carries the state automatically
-            updateUrlHashWithState(newData);
+        // ==========================================
+        // ADMIN SETTINGS MODAL RENDERERS & ACTIONS
+        // ==========================================
+        window.openSettingsModal = function(tab = 'players') {
+            if (!isAdmin) return;
+            currentSettingsTab = tab;
+            const modal = document.getElementById('settingsModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderSettingsModal();
+        };
 
-            if (!db || !currentUser) {
-                renderAll();
-                showToast('امتیاز ثبت شد! (می‌توانید از بخش تلگرام لینک جدید را هم بفرستید)');
-                return;
+        window.closeSettingsModal = function() {
+            const modal = document.getElementById('settingsModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.switchSettingsTab = function(tab) {
+            currentSettingsTab = tab;
+            renderSettingsModal();
+        };
+
+        function renderSettingsModal() {
+            const tabs = ['players', 'rounds', 'general', 'backup'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tabBtn_${t}`);
+                if (!btn) return;
+                if (t === currentSettingsTab) {
+                    btn.className = 'settings-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 border-b-2 border-amber-400 text-amber-300 bg-amber-500/10';
+                } else {
+                    btn.className = 'settings-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200';
+                }
+            });
+
+            const body = document.getElementById('settingsModalBody');
+
+            // --- TAB 1: PLAYERS ---
+            if (currentSettingsTab === 'players') {
+                const teamsHtml = tournamentData.teams.map((t, idx) => `
+                    <div class="flex items-center gap-2 bg-slate-900/80 border border-slate-800 p-2.5 rounded-xl">
+                        <span class="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 text-xs font-bold flex items-center justify-center shrink-0">${toPersianNum(idx + 1)}</span>
+                        <input type="text" value="${escapeHtml(t.name)}" onchange="renameTeam('${t.id}', this.value)"
+                            class="flex-1 bg-slate-950/70 border border-slate-700/80 focus:border-amber-500 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none">
+                        <button onclick="deleteTeam('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/25 text-xs transition shrink-0" title="حذف بازیکن">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                `).join('');
+
+                body.innerHTML = `
+                    <div class="space-y-4">
+                        <form onsubmit="addNewTeam(event)" class="flex gap-2">
+                            <input type="text" id="newTeamNameInput" placeholder="نام بازیکن یا تیم جدید را بنویسید..." required
+                                class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-500">
+                            <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shrink-0">
+                                <i class="fa-solid fa-plus"></i> افزودن
+                            </button>
+                        </form>
+
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+                                <span>لیست بازیکنان فعلی (${toPersianNum(tournamentData.teams.length)} نفر)</span>
+                                <span>برای تغییر اسم، داخل کادر تایپ کنید</span>
+                            </div>
+                            ${teamsHtml || '<p class="text-center text-xs text-slate-400 py-4">هیچ بازیکنی وجود ندارد.</p>'}
+                        </div>
+                    </div>
+                `;
             }
-            try {
-                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'tournament_state', 'main');
-                await setDoc(docRef, {
-                    matches: newData.matches || {},
-                    tiebreakerWinner: newData.tiebreakerWinner || null,
-                    updatedAt: Date.now()
-                });
-                showToast('امتیازات با موفقیت ذخیره و برای همه بروزرسانی شد');
-            } catch (err) {
-                console.error('Error saving to cloud:', err);
-                showToast('امتیاز ثبت شد!');
+
+            // --- TAB 2: ROUNDS & MATCHES ---
+            else if (currentSettingsTab === 'rounds') {
+                const teamOptions = tournamentData.teams.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
+
+                const roundsHtml = tournamentData.rounds.map((r, rIdx) => {
+                    const matchesList = (r.matches || []).map((m, mIdx) => `
+                        <div class="flex flex-wrap items-center gap-2 bg-slate-950/70 border border-slate-800 p-2.5 rounded-xl">
+                            <span class="text-[11px] text-slate-500 font-bold w-5 text-center">${toPersianNum(mIdx + 1)}</span>
+                            <select onchange="updateMatchPlayer('${r.id}', '${m.id}', 'p1', this.value)" class="flex-1 min-w-[100px] bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                                ${tournamentData.teams.map(t => `<option value="${t.id}" ${t.id === m.p1 ? 'selected' : ''}>${escapeHtml(t.name)}</option>`).join('')}
+                            </select>
+                            <span class="text-[11px] font-black text-amber-400">با</span>
+                            <select onchange="updateMatchPlayer('${r.id}', '${m.id}', 'p2', this.value)" class="flex-1 min-w-[100px] bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                                ${tournamentData.teams.map(t => `<option value="${t.id}" ${t.id === m.p2 ? 'selected' : ''}>${escapeHtml(t.name)}</option>`).join('')}
+                            </select>
+                            <button onclick="deleteMatchFromRound('${r.id}', '${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs transition" title="حذف این بازی">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    `).join('');
+
+                    return `
+                        <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3.5 space-y-3">
+                            <div class="flex items-center gap-2">
+                                <input type="text" value="${escapeHtml(r.title)}" onchange="renameRound('${r.id}', this.value)"
+                                    class="flex-1 bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold text-amber-300 focus:outline-none">
+                                <button onclick="addMatchToRound('${r.id}')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 text-xs font-bold transition flex items-center gap-1 shrink-0">
+                                    <i class="fa-solid fa-plus"></i> بازی جدید
+                                </button>
+                                <button onclick="deleteRound('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/25 text-xs transition shrink-0" title="حذف کل این دور">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                            <div class="space-y-2">
+                                ${matchesList || '<p class="text-[11px] text-slate-500 text-center py-2">هیچ مسابقه‌ای در این دور نیست. دکمه «بازی جدید» را بزنید.</p>'}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                body.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 flex flex-wrap items-center justify-between gap-3">
+                            <div class="text-xs text-slate-200">
+                                <b class="text-amber-300 block mb-0.5">قرعه‌کشی خودکار (لیگ دوره‌ای کامل)</b>
+                                اگر تعداد بازیکنان را عوض کردید، می‌توانید با یک کلیک کل دورها را به صورت استاندارد و عادلانه بچینید:
+                            </div>
+                            <button onclick="autoGenerateRoundRobin()" class="px-3.5 py-2 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs transition shadow flex items-center gap-1.5 shrink-0">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                قرعه‌کشی خودکار
+                            </button>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-slate-400">تعداد دورها: ${toPersianNum(tournamentData.rounds.length)}</span>
+                            <button onclick="addNewRound()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-plus"></i> افزودن دور جدید
+                            </button>
+                        </div>
+
+                        <div class="space-y-3">
+                            ${roundsHtml || '<p class="text-center text-xs text-slate-400 py-6">هیچ دوری تعریف نشده است.</p>'}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // --- TAB 3: GENERAL & SCORING ---
+            else if (currentSettingsTab === 'general') {
+                const sc = tournamentData.scoring || { win: 3, draw: 1, loss: 0 };
+                body.innerHTML = `
+                    <form onsubmit="saveGeneralSettings(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">عنوان تورنمنت</label>
+                            <input type="text" id="editTitleInput" value="${escapeHtml(tournamentData.title)}" required
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-500">
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-emerald-400 mb-1.5">امتیاز برد</label>
+                                <input type="number" step="0.5" id="editWinPts" value="${sc.win}" required dir="ltr"
+                                    class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm text-center focus:outline-none focus:border-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-sky-400 mb-1.5">امتیاز مساوی</label>
+                                <input type="number" step="0.5" id="editDrawPts" value="${sc.draw}" required dir="ltr"
+                                    class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm text-center focus:outline-none focus:border-sky-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-rose-400 mb-1.5">امتیاز باخت</label>
+                                <input type="number" step="0.5" id="editLossPts" value="${sc.loss}" required dir="ltr"
+                                    class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm text-center focus:outline-none focus:border-rose-500">
+                            </div>
+                        </div>
+
+                        <p class="text-[11px] text-slate-400">
+                            نکته: در شطرنج کلاسیک معمولاً برد ۱، مساوی ۰.۵ و باخت ۰ است (یا مثل سیستم فعلی شما برد ۳، مساوی ۱ و باخت ۰). هر عددی (حتی اعشاری مثل 0.5) قابل ثبت است.
+                        </p>
+
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
+                            ذخیره تنظیمات کلی
+                        </button>
+                    </form>
+                `;
+            }
+
+            // --- TAB 4: BACKUP / RESTORE ---
+            else if (currentSettingsTab === 'backup') {
+                body.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2.5">
+                            <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-download text-emerald-400"></i>
+                                گرفتن نسخه پشتیبان (Backup)
+                            </h4>
+                            <p class="text-xs text-slate-400">تمام بازیکنان، دورها و امتیازات را به صورت یک کد متنی کپی کنید تا همیشه یک نسخه امن نزد خود داشته باشید.</p>
+                            <button onclick="copyBackupJson()" class="w-full py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 font-bold text-xs transition">
+                                کپی کد پشتیبان
+                            </button>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2.5">
+                            <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-upload text-sky-400"></i>
+                                بازیابی نسخه پشتیبان (Restore)
+                            </h4>
+                            <textarea id="restoreJsonInput" rows="4" dir="ltr" placeholder="کد پشتیبان را اینجا پیست (Paste) کنید..."
+                                class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-sky-500"></textarea>
+                            <button onclick="restoreFromBackupJson()" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">
+                                بازیابی اطلاعات
+                            </button>
+                        </div>
+                    </div>
+                `;
             }
         }
 
-        // Encode state into URL hash so external static hosts (GitHub Pages, etc.) work seamlessly without backend
+        // --- Player Management Actions ---
+        window.addNewTeam = async function(e) {
+            e.preventDefault();
+            if (!isAdmin) return;
+            const input = document.getElementById('newTeamNameInput');
+            const name = input.value.trim();
+            if (!name) return;
+
+            tournamentData.teams.push({ id: generateId('team'), name });
+            input.value = '';
+            renderSettingsModal();
+            renderAll();
+            await persistTournamentData(`«${name}» به لیست بازیکنان اضافه شد`);
+        };
+
+        window.renameTeam = async function(teamId, newName) {
+            if (!isAdmin) return;
+            const trimmed = newName.trim();
+            if (!trimmed) {
+                renderSettingsModal();
+                return;
+            }
+            const t = tournamentData.teams.find(x => x.id === teamId);
+            if (t) {
+                t.name = trimmed;
+                renderAll();
+                await persistTournamentData('نام بازیکن بروزرسانی شد');
+            }
+        };
+
+        window.deleteTeam = async function(teamId) {
+            if (!isAdmin) return;
+            if (tournamentData.teams.length <= 2) {
+                showToast('حداقل ۲ بازیکن برای تورنمنت لازم است!', true);
+                return;
+            }
+            tournamentData.teams = tournamentData.teams.filter(t => t.id !== teamId);
+            // Remove matches involving this team
+            tournamentData.rounds.forEach(r => {
+                r.matches = (r.matches || []).filter(m => {
+                    const keep = m.p1 !== teamId && m.p2 !== teamId;
+                    if (!keep && tournamentData.matches[m.id]) {
+                        delete tournamentData.matches[m.id];
+                    }
+                    return keep;
+                });
+            });
+            if (tournamentData.tiebreakerWinner === teamId) {
+                tournamentData.tiebreakerWinner = null;
+            }
+            renderSettingsModal();
+            renderAll();
+            await persistTournamentData('بازیکن و بازی‌های مرتبط با او حذف شد');
+        };
+
+        // --- Round & Match Management Actions ---
+        window.addNewRound = async function() {
+            if (!isAdmin) return;
+            const nextNum = tournamentData.rounds.length + 1;
+            const newRound = {
+                id: generateId('r'),
+                title: `دور ${toPersianNum(nextNum)}`,
+                matches: []
+            };
+            tournamentData.rounds.push(newRound);
+            activeRoundId = newRound.id;
+            renderSettingsModal();
+            renderAll();
+            await persistTournamentData(`${newRound.title} اضافه شد`);
+        };
+
+        window.renameRound = async function(roundId, newTitle) {
+            if (!isAdmin) return;
+            const r = tournamentData.rounds.find(x => x.id === roundId);
+            if (r && newTitle.trim()) {
+                r.title = newTitle.trim();
+                renderAll();
+                await persistTournamentData('نام دور تغییر یافت');
+            }
+        };
+
+        window.deleteRound = async function(roundId) {
+            if (!isAdmin) return;
+            const r = tournamentData.rounds.find(x => x.id === roundId);
+            if (r) {
+                (r.matches || []).forEach(m => delete tournamentData.matches[m.id]);
+            }
+            tournamentData.rounds = tournamentData.rounds.filter(x => x.id !== roundId);
+            renderSettingsModal();
+            renderAll();
+            await persistTournamentData('دور انتخاب شده حذف شد');
+        };
+
+        window.addMatchToRound = async function(roundId) {
+            if (!isAdmin) return;
+            if (tournamentData.teams.length < 2) {
+                showToast('ابتدا حداقل ۲ بازیکن اضافه کنید!', true);
+                return;
+            }
+            const r = tournamentData.rounds.find(x => x.id === roundId);
+            if (!r) return;
+
+            // Pick two players who aren't already playing in this round if possible
+            const used = new Set();
+            (r.matches || []).forEach(m => { used.add(m.p1); used.add(m.p2); });
+            const available = tournamentData.teams.filter(t => !used.has(t.id));
+            const p1 = available[0] ? available[0].id : tournamentData.teams[0].id;
+            const p2 = available[1] ? available[1].id : (tournamentData.teams.find(t => t.id !== p1)?.id || tournamentData.teams[0].id);
+
+            r.matches = r.matches || [];
+            r.matches.push({ id: generateId('m'), p1, p2 });
+            renderSettingsModal();
+            renderAll();
+            await persistTournamentData('مسابقه جدید اضافه شد');
+        };
+
+        window.updateMatchPlayer = async function(roundId, matchId, slot, teamId) {
+            if (!isAdmin) return;
+            const r = tournamentData.rounds.find(x => x.id === roundId);
+            if (!r) return;
+            const m = (r.matches || []).find(x => x.id === matchId);
+            if (!m) return;
+            m[slot] = teamId;
+            renderAll();
+            await persistTournamentData('ترکیب بازی بروزرسانی شد');
+        };
+
+        window.deleteMatchFromRound = async function(roundId, matchId) {
+            if (!isAdmin) return;
+            const r = tournamentData.rounds.find(x => x.id === roundId);
+            if (!r) return;
+            r.matches = (r.matches || []).filter(m => m.id !== matchId);
+            delete tournamentData.matches[matchId];
+            renderSettingsModal();
+            renderAll();
+            await persistTournamentData('مسابقه حذف شد');
+        };
+
+        // Standard Circle Method Round-Robin Generator for ANY number of players
+        window.autoGenerateRoundRobin = async function() {
+            if (!isAdmin) return;
+            const teams = [...tournamentData.teams];
+            if (teams.length < 2) {
+                showToast('برای قرعه‌کشی حداقل ۲ بازیکن نیاز است!', true);
+                return;
+            }
+
+            const list = teams.map(t => t.id);
+            if (list.length % 2 !== 0) {
+                list.push(null); // Bye placeholder
+            }
+
+            const numRounds = list.length - 1;
+            const half = list.length / 2;
+            const newRounds = [];
+
+            for (let r = 0; r < numRounds; r++) {
+                const roundMatches = [];
+                for (let i = 0; i < half; i++) {
+                    const p1 = list[i];
+                    const p2 = list[list.length - 1 - i];
+                    if (p1 !== null && p2 !== null) {
+                        roundMatches.push({ id: generateId('m'), p1, p2 });
+                    }
+                }
+                newRounds.push({
+                    id: generateId('r'),
+                    title: `دور ${toPersianNum(r + 1)}`,
+                    matches: roundMatches
+                });
+                // Rotate array keeping index 0 fixed
+                const last = list.pop();
+                list.splice(1, 0, last);
+            }
+
+            tournamentData.rounds = newRounds;
+            tournamentData.matches = {};
+            tournamentData.tiebreakerWinner = null;
+            activeRoundId = newRounds[0]?.id || 'all';
+
+            renderSettingsModal();
+            renderAll();
+            await persistTournamentData(`قرعه‌کشی خودکار برای ${toPersianNum(teams.length)} بازیکن در ${toPersianNum(numRounds)} دور انجام شد!`);
+        };
+
+        // --- General & Backup Actions ---
+        window.saveGeneralSettings = async function(e) {
+            e.preventDefault();
+            if (!isAdmin) return;
+            tournamentData.title = document.getElementById('editTitleInput').value.trim() || 'تورنمنت شطرنج';
+            tournamentData.scoring = {
+                win: Number(document.getElementById('editWinPts').value),
+                draw: Number(document.getElementById('editDrawPts').value),
+                loss: Number(document.getElementById('editLossPts').value)
+            };
+            renderAll();
+            await persistTournamentData('تنظیمات کلی و امتیازدهی ذخیره شد');
+        };
+
+        window.copyBackupJson = function() {
+            const str = JSON.stringify(tournamentData);
+            const textarea = document.createElement('textarea');
+            textarea.value = str;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('کد پشتیبان کپی شد! در جای امنی ذخیره کنید.');
+        };
+
+        window.restoreFromBackupJson = async function() {
+            if (!isAdmin) return;
+            const input = document.getElementById('restoreJsonInput').value.trim();
+            if (!input) return;
+            try {
+                const parsed = JSON.parse(input);
+                tournamentData = normalizeTournamentData(parsed);
+                activeRoundId = tournamentData.rounds[0]?.id || 'all';
+                renderSettingsModal();
+                renderAll();
+                await persistTournamentData('اطلاعات با موفقیت بازیابی شد!');
+            } catch (e) {
+                showToast('کد پشتیبان نامعتبر است!', true);
+            }
+        };
+
+        // ==========================================
+        // PERSISTENCE (URL HASH + LOCALSTORAGE + FIRESTORE)
+        // ==========================================
+        function encodeStateToBase64(obj) {
+            const json = JSON.stringify(obj);
+            const bytes = new TextEncoder().encode(json);
+            let binary = '';
+            bytes.forEach(b => binary += String.fromCharCode(b));
+            return btoa(binary);
+        }
+
+        function decodeStateFromBase64(b64) {
+            const binary = atob(b64);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            const json = new TextDecoder().decode(bytes);
+            return JSON.parse(json);
+        }
+
         function updateUrlHashWithState(data) {
             try {
-                const compact = {
-                    m: data.matches || {},
-                    t: data.tiebreakerWinner || null
-                };
-                const encoded = btoa(encodeURIComponent(JSON.stringify(compact)));
-                window.history.replaceState(null, '', '#state=' + encoded);
+                const encoded = encodeStateToBase64(data);
+                window.history.replaceState(null, '', '#v2=' + encoded);
             } catch (e) {
                 console.error('Hash encode error:', e);
             }
         }
 
-        function loadStateFromUrlHash() {
+        function loadInitialLocalState() {
+            // 1. Priority: URL Hash (when opened from a shared Telegram link)
             try {
                 const hash = window.location.hash;
+                if (hash && hash.startsWith('#v2=')) {
+                    const decoded = decodeStateFromBase64(hash.replace('#v2=', ''));
+                    tournamentData = normalizeTournamentData(decoded);
+                    return;
+                }
+                // Backward compatibility with v1 links
                 if (hash && hash.startsWith('#state=')) {
-                    const encoded = hash.replace('#state=', '');
-                    const decoded = JSON.parse(decodeURIComponent(atob(encoded)));
-                    if (decoded && typeof decoded === 'object') {
-                        tournamentData = {
-                            matches: decoded.m || {},
-                            tiebreakerWinner: decoded.t || null,
-                            updatedAt: Date.now()
-                        };
-                        return true;
-                    }
+                    const decoded = JSON.parse(decodeURIComponent(atob(hash.replace('#state=', ''))));
+                    const def = getDefaultTournamentData();
+                    def.matches = decoded.m || {};
+                    def.tiebreakerWinner = decoded.t || null;
+                    tournamentData = def;
+                    return;
                 }
             } catch (e) {
                 console.error('Hash decode error:', e);
             }
-            return false;
+
+            // 2. Fallback: LocalStorage (so Admin doesn't lose changes on page refresh)
+            try {
+                const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (saved) {
+                    tournamentData = normalizeTournamentData(JSON.parse(saved));
+                }
+            } catch (e) {
+                console.error('LocalStorage load error:', e);
+            }
+        }
+
+        async function persistTournamentData(toastMessage = 'تغییرات ذخیره شد') {
+            tournamentData.updatedAt = Date.now();
+            updateUrlHashWithState(tournamentData);
+
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(tournamentData));
+            } catch (e) {
+                console.error('LocalStorage save error:', e);
+            }
+
+            if (db && currentUser) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'tournament_state', 'main_v2');
+                    await setDoc(docRef, tournamentData);
+                } catch (err) {
+                    console.error('Cloud save error:', err);
+                }
+            }
+
+            if (toastMessage) showToast(toastMessage);
         }
 
         async function initCloudSync() {
             try {
-                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-                    renderAll();
-                    return;
-                }
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
                 const firebaseConfig = JSON.parse(__firebase_config);
                 const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
                 db = getFirestore(app);
 
-                // RULE 3: Authenticate FIRST before any Firestore query
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     await signInWithCustomToken(auth, __initial_auth_token);
                 } else {
                     await signInAnonymously(auth);
                 }
                 currentUser = auth.currentUser;
-
                 if (!currentUser) return;
 
-                // RULE 1: Strict public path
-                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'tournament_state', 'main');
-                onSnapshot(
-                    docRef,
-                    (snapshot) => {
-                        if (snapshot.exists()) {
-                            const data = snapshot.data();
-                            tournamentData = {
-                                matches: data.matches || {},
-                                tiebreakerWinner: data.tiebreakerWinner || null,
-                                updatedAt: data.updatedAt || null
-                            };
-                        }
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'tournament_state', 'main_v2');
+                onSnapshot(docRef, (snapshot) => {
+                    if (snapshot.exists()) {
+                        tournamentData = normalizeTournamentData(snapshot.data());
                         renderAll();
-                    },
-                    (error) => {
-                        console.error('Realtime sync error:', error);
                     }
-                );
+                });
             } catch (e) {
-                console.error('Firebase init failed:', e);
-                renderAll();
+                console.error('Firebase init skipped:', e);
             }
         }
 
-        // --- Global Window Handlers for UI Events ---
-        window.selectRound = function(rNum) {
-            activeRound = rNum;
+        // --- Match & Tiebreaker Result Handlers ---
+        window.selectRound = function(rId) {
+            activeRoundId = rId;
             renderAll();
         };
 
@@ -992,24 +1603,23 @@
             }
             tournamentData.matches = updatedMatches;
 
-            // Recalculate if tiebreaker winner is still valid
             const calc = computeTournamentStats();
             if (!calc.isTopTied) {
                 tournamentData.tiebreakerWinner = null;
             }
 
             renderAll();
-            await saveTournamentToCloud(tournamentData);
+            await persistTournamentData('نتیجه ثبت و ذخیره شد');
         };
 
         window.setTiebreakerWinner = async function(teamId) {
             if (!isAdmin) return;
             tournamentData.tiebreakerWinner = teamId;
             renderAll();
-            await saveTournamentToCloud(tournamentData);
+            await persistTournamentData('نتیجه فینال ثبت شد');
         };
 
-        // --- Admin Auth Modal Functions ---
+        // --- Auth Modals ---
         window.openLoginModal = function() {
             document.getElementById('loginError').classList.add('hidden');
             document.getElementById('usernameInput').value = '';
@@ -1035,7 +1645,7 @@
                 isAdmin = true;
                 closeLoginModal();
                 renderAll();
-                showToast('خوش آمدید! اکنون می‌توانید امتیازات را ثبت کنید.');
+                showToast('خوش آمدید! پنل مدیریت و شخصی‌سازی فعال شد.');
             } else {
                 document.getElementById('loginError').classList.remove('hidden');
             }
@@ -1043,11 +1653,12 @@
 
         window.logoutAdmin = function() {
             isAdmin = false;
+            closeSettingsModal();
             renderAll();
             showToast('از حالت مدیر خارج شدید');
         };
 
-        // --- Reset Modal Functions ---
+        // --- Reset Modals ---
         window.openResetModal = function() {
             if (!isAdmin) return;
             const modal = document.getElementById('resetModal');
@@ -1061,19 +1672,25 @@
             modal.classList.remove('flex');
         };
 
-        window.confirmResetTournament = async function() {
+        window.confirmResetScoresOnly = async function() {
             if (!isAdmin) return;
-            tournamentData = {
-                matches: {},
-                tiebreakerWinner: null,
-                updatedAt: Date.now()
-            };
+            tournamentData.matches = {};
+            tournamentData.tiebreakerWinner = null;
             closeResetModal();
             renderAll();
-            await saveTournamentToCloud(tournamentData);
+            await persistTournamentData('تمام امتیازات صفر شد (بازیکنان و دورها حفظ شدند)');
         };
 
-        // --- Telegram Modal & Report Copy Functions ---
+        window.confirmFactoryReset = async function() {
+            if (!isAdmin) return;
+            tournamentData = getDefaultTournamentData();
+            activeRoundId = tournamentData.rounds[0].id;
+            closeResetModal();
+            renderAll();
+            await persistTournamentData('تورنمنت به حالت پیش‌فرض اولیه بازگشت');
+        };
+
+        // --- Telegram Share & Report ---
         window.openTelegramGuideModal = function() {
             const modal = document.getElementById('telegramModal');
             modal.classList.remove('hidden');
@@ -1095,22 +1712,21 @@
             textarea.select();
             document.execCommand('copy');
             document.body.removeChild(textarea);
-
-            showToast('لینک حاوی آخرین امتیازات کپی شد! در تلگرام بفرستید.');
+            showToast('لینک سایت (با تمام بازیکنان و امتیازات) کپی شد!');
         };
 
         window.copyTelegramReport = function() {
             const calc = computeTournamentStats();
-            let text = `♟️ جدول رده‌بندی تورنمنت شطرنج ♟️\n`;
+            let text = `♟️ ${tournamentData.title} ♟️\n`;
             text += `━━━━━━━━━━━━━━━\n`;
             calc.sorted.forEach((t, i) => {
                 const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${toPersianNum(i + 1)}-`;
                 text += `${medal} ${t.name} : ${toPersianNum(t.points)} امتیاز (${toPersianNum(t.played)} بازی)\n`;
             });
             text += `━━━━━━━━━━━━━━━\n`;
-            text += `📊 بازی‌های انجام شده: ${toPersianNum(calc.completedMatchesCount)} از ۱۰\n`;
+            text += `📊 بازی‌های انجام شده: ${toPersianNum(calc.completedMatchesCount)} از ${toPersianNum(calc.totalMatchesCount)}\n`;
 
-            if (calc.allRegularDone && calc.topTwo[0] && calc.topTwo[0].points > 0) {
+            if (calc.allRegularDone && calc.topTwo[0]) {
                 if (!calc.isTopTied) {
                     text += `🏆 قهرمان نهایی: ${calc.topTwo[0].name}\n`;
                 } else if (tournamentData.tiebreakerWinner) {
@@ -1126,16 +1742,16 @@
             textarea.select();
             document.execCommand('copy');
             document.body.removeChild(textarea);
-
-            showToast('جدول امتیازات کپی شد! اکنون در تلگرام Paste کنید.');
+            showToast('جدول امتیازات کپی شد! در تلگرام Paste کنید.');
         };
 
-        // Initialize on load
+        // Initialize
         window.addEventListener('DOMContentLoaded', () => {
-            loadStateFromUrlHash();
+            loadInitialLocalState();
             renderAll();
             initCloudSync();
         });
     </script>
 </body>
 </html>
+```
