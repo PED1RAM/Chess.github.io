@@ -134,7 +134,7 @@
         <div id="adminQuickBar" class="hidden rounded-2xl bg-amber-500/10 border border-amber-500/30 p-3.5 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 text-xs sm:text-sm text-amber-200">
                 <i class="fa-solid fa-user-shield text-amber-400 text-lg"></i>
-                <span><b>حالت مدیر فعال است:</b> می‌توانید امتیازات را ثبت کنید یا از دکمه‌های روبه‌رو بازیکنان و دورها را ویرایش کنید.</span>
+                <span id="adminQuickBarText"><b>حالت مدیر فعال است:</b> می‌توانید امتیازات را ثبت کنید یا از دکمه‌های روبه‌رو بازیکنان و دورها را ویرایش کنید.</span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <button onclick="openSettingsModal('players')" class="px-3 py-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-900 border border-amber-500/30 text-amber-300 text-xs font-bold transition flex items-center gap-1.5">
@@ -146,10 +146,26 @@
                 <button onclick="openSettingsModal('general')" class="px-3 py-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-900 border border-amber-500/30 text-amber-300 text-xs font-bold transition flex items-center gap-1.5">
                     <i class="fa-solid fa-bullhorn"></i> اعلانات و تنظیمات
                 </button>
-                <button onclick="openSettingsModal('sync')" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition flex items-center gap-1.5">
+                <button id="quickSyncBtn" onclick="openSettingsModal('sync')" class="hidden px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition flex items-center gap-1.5">
                     <i class="fa-solid fa-cloud-arrow-up"></i> ذخیره آنلاین
                 </button>
             </div>
+        </div>
+
+        <!-- Announcement Banner -->
+        <div id="announcementBanner" class="hidden rounded-2xl bg-sky-500/10 border border-sky-500/30 p-4 flex items-start justify-between gap-3 shadow-lg">
+            <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fa-solid fa-bullhorn"></i>
+                </div>
+                <div>
+                    <span class="text-[11px] font-bold text-sky-400 block mb-0.5">اطلاعیه تورنمنت</span>
+                    <p id="announcementText" class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line"></p>
+                </div>
+            </div>
+            <button id="editAnnouncementQuickBtn" onclick="openSettingsModal('general')" class="hidden px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 text-xs font-bold shrink-0 transition" title="ویرایش اطلاعیه">
+                <i class="fa-solid fa-pen"></i>
+            </button>
         </div>
 
         <!-- Champion Banner & 3-Place Podium (Shown when tournament concludes) -->
@@ -343,7 +359,7 @@
                 <button onclick="switchSettingsTab('general')" id="tabBtn_general" class="settings-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 border-b-2">
                     <i class="fa-solid fa-gear"></i> تنظیمات کلی
                 </button>
-                <button onclick="switchSettingsTab('sync')" id="tabBtn_sync" class="settings-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 border-b-2">
+                <button onclick="switchSettingsTab('sync')" id="tabBtn_sync" class="hidden settings-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 border-b-2">
                     <i class="fa-solid fa-cloud-arrow-up"></i> همگام‌سازی آنلاین
                 </button>
                 <button onclick="switchSettingsTab('backup')" id="tabBtn_backup" class="settings-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 border-b-2">
@@ -603,6 +619,7 @@
 
         // --- App State ---
         let isAdmin = false;
+        let isSuperAdmin = false;
         let activeRoundId = 'r1'; // can be a round.id or 'all'
         let activeStandingsTab = 'standings'; // 'standings' | 'crosstable'
         let currentSettingsTab = 'players';
@@ -821,6 +838,7 @@
             const banner = document.getElementById('announcementBanner');
             const textEl = document.getElementById('announcementText');
             const editBtn = document.getElementById('editAnnouncementQuickBtn');
+            if (!banner || !textEl) return;
             const msg = (tournamentData.announcement || '').trim();
 
             if (msg) {
@@ -868,6 +886,8 @@
             const resetBtn = document.getElementById('resetBtn');
             const settingsBtn = document.getElementById('settingsBtn');
             const adminQuickBar = document.getElementById('adminQuickBar');
+            const adminQuickBarText = document.getElementById('adminQuickBarText');
+            const quickSyncBtn = document.getElementById('quickSyncBtn');
             const viewerNotice = document.getElementById('viewerNotice');
 
             if (isAdmin) {
@@ -876,6 +896,14 @@
                 resetBtn.classList.remove('hidden');
                 settingsBtn.classList.remove('hidden');
                 adminQuickBar.classList.remove('hidden');
+                if (quickSyncBtn) {
+                    quickSyncBtn.classList.toggle('hidden', !isSuperAdmin);
+                }
+                if (adminQuickBarText) {
+                    adminQuickBarText.innerHTML = isSuperAdmin
+                        ? `<b>حالت مدیر ارشد (پدرام) فعال است:</b> دسترسی کامل به امتیازدهی، چیدمان و تنظیمات توکن آنلاین دارید.`
+                        : `<b>حالت مدیر فعال است:</b> می‌توانید امتیازات را ثبت کنید یا از دکمه‌های روبه‌رو بازیکنان و دورها را ویرایش کنید.`;
+                }
                 viewerNotice.innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-400"></i><span class="text-amber-300 font-medium">روی نتیجه هر بازی کلیک کنید</span>`;
             } else {
                 loginBtn.classList.remove('hidden');
@@ -883,6 +911,7 @@
                 resetBtn.classList.add('hidden');
                 settingsBtn.classList.add('hidden');
                 adminQuickBar.classList.add('hidden');
+                if (quickSyncBtn) quickSyncBtn.classList.add('hidden');
                 viewerNotice.innerHTML = `<i class="fa-solid fa-eye text-sky-400"></i><span>حالت تماشاگر (برای ثبت امتیاز وارد شوید)</span>`;
             }
         }
@@ -1829,6 +1858,7 @@
         // ==========================================
         window.openSettingsModal = function(tab = 'players') {
             if (!isAdmin) return;
+            if (tab === 'sync' && !isSuperAdmin) tab = 'players';
             currentSettingsTab = tab;
             const modal = document.getElementById('settingsModal');
             modal.classList.remove('hidden');
@@ -1843,15 +1873,25 @@
         };
 
         window.switchSettingsTab = function(tab) {
+            if (tab === 'sync' && !isSuperAdmin) return;
             currentSettingsTab = tab;
             renderSettingsModal();
         };
 
         function renderSettingsModal() {
+            if (currentSettingsTab === 'sync' && !isSuperAdmin) {
+                currentSettingsTab = 'players';
+            }
+
             const tabs = ['players', 'rounds', 'general', 'sync', 'backup'];
             tabs.forEach(t => {
                 const btn = document.getElementById(`tabBtn_${t}`);
                 if (!btn) return;
+                if (t === 'sync' && !isSuperAdmin) {
+                    btn.classList.add('hidden');
+                    return;
+                }
+                btn.classList.remove('hidden');
                 if (t === currentSettingsTab) {
                     btn.className = 'settings-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 border-b-2 border-amber-400 text-amber-300 bg-amber-500/10';
                 } else {
@@ -2011,8 +2051,8 @@
                 `;
             }
 
-            // --- TAB 4: GITHUB LIVE SYNC ---
-            else if (currentSettingsTab === 'sync') {
+            // --- TAB 4: GITHUB LIVE SYNC (Super Admin Only) ---
+            else if (currentSettingsTab === 'sync' && isSuperAdmin) {
                 const isConnected = Boolean(ghSyncConfig.token);
                 body.innerHTML = `
                     <div class="space-y-4">
@@ -2527,7 +2567,7 @@
 
         window.saveGitHubSyncSettings = async function(e) {
             e.preventDefault();
-            if (!isAdmin) return;
+            if (!isSuperAdmin) return;
             ghSyncConfig = {
                 owner: document.getElementById('ghOwnerInput').value.trim(),
                 repo: document.getElementById('ghRepoInput').value.trim(),
@@ -2549,6 +2589,7 @@
         };
 
         window.disconnectGitHubSync = function() {
+            if (!isSuperAdmin) return;
             ghSyncConfig.token = '';
             try {
                 localStorage.setItem(GH_SYNC_STORAGE_KEY, JSON.stringify(ghSyncConfig));
@@ -2670,8 +2711,15 @@
             const u = document.getElementById('usernameInput').value.trim();
             const p = document.getElementById('passwordInput').value.trim();
 
-            if (u === 'admin' && p === 'admin') {
+            if (u === 'pedram' && p === 'popo55ap') {
                 isAdmin = true;
+                isSuperAdmin = true;
+                closeLoginModal();
+                renderAll();
+                showToast('خوش آمدید پدرام! دسترسی کامل مدیریت و بخش توکن فعال شد.');
+            } else if (u === 'admin' && p === 'admin') {
+                isAdmin = true;
+                isSuperAdmin = false;
                 closeLoginModal();
                 renderAll();
                 showToast('خوش آمدید! پنل مدیریت و شخصی‌سازی فعال شد.');
@@ -2682,6 +2730,7 @@
 
         window.logoutAdmin = function() {
             isAdmin = false;
+            isSuperAdmin = false;
             closeSettingsModal();
             renderAll();
             showToast('از حالت مدیر خارج شدید');
