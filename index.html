@@ -217,7 +217,7 @@
                             <span class="text-xs text-amber-300 font-medium">تساوی امتیاز در صدر جدول!</span>
                         </div>
                         <h3 class="text-lg font-extrabold text-white mt-1">مسابقه تعیین قهرمان نهایی</h3>
-                        <p class="text-xs text-slate-300 mt-0.5">از آنجایی که نفر اول و دوم پس از پایان تمام دورها در تعداد برد، میانگین دقت و امتیاز برابرند، برنده این دیدار قهرمان تورنمنت خواهد شد.</p>
+                        <p class="text-xs text-slate-300 mt-0.5">از آنجایی که نفر اول و دوم پس از پایان تمام دورها امتیاز برابری دارند، برنده این دیدار قهرمان تورنمنت خواهد شد.</p>
                     </div>
                 </div>
             </div>
@@ -614,7 +614,7 @@
                 ],
                 matches: {}, // { matchId: 'p1' | 'draw' | 'p2' }
                 tiebreakerWinner: null,
-                updatedAt: Date.now()
+                updatedAt: 0
             };
         }
 
@@ -706,7 +706,7 @@
                 rounds: Array.isArray(raw.rounds) ? raw.rounds : def.rounds,
                 matches: raw.matches && typeof raw.matches === 'object' ? raw.matches : {},
                 tiebreakerWinner: raw.tiebreakerWinner || null,
-                updatedAt: raw.updatedAt || Date.now()
+                updatedAt: Number.isFinite(Number(raw.updatedAt)) ? Number(raw.updatedAt) : 0
             };
         }
 
@@ -803,26 +803,21 @@
             });
 
             const group = team => team.losses ? 2 : team.wins ? 0 : 1;
-            const compareRank = (a, b) =>
-                group(a) - group(b) ||
-                b.wins - a.wins ||
-                (averageAccuracy(b) ?? -1) - (averageAccuracy(a) ?? -1) ||
-                b.points - a.points;
-
             const sorted = Object.values(stats).sort((a, b) => {
-                const rank = compareRank(a, b);
-                if (rank) return rank;
+                if (group(a) !== group(b)) return group(a) - group(b);
+                if (b.points !== a.points) return b.points - a.points;
                 if (tournamentData.tiebreakerWinner) {
                     if (a.id === tournamentData.tiebreakerWinner) return -1;
                     if (b.id === tournamentData.tiebreakerWinner) return 1;
                 }
+                if (b.wins !== a.wins) return b.wins - a.wins;
                 return a.initialOrder - b.initialOrder;
             });
 
             const allRegularDone = totalMatchesCount > 0 && completedMatchesCount === totalMatchesCount;
             const first = sorted[0];
             const second = sorted[1];
-            const isTopTied = Boolean(first && second && compareRank(first, second) === 0 && completedMatchesCount > 0);
+            const isTopTied = Boolean(first && second && group(first) === group(second) && (first.points === second.points) && completedMatchesCount > 0);
             const needsTiebreaker = isTopTied && (allRegularDone || Boolean(tournamentData.tiebreakerWinner));
 
             return {
@@ -1131,13 +1126,9 @@
             container.innerHTML = tabsHtml + allTabBtn;
         }
 
-        function averageAccuracy(team) {
-            return team.accuracyCount ? team.accuracySum / team.accuracyCount : null;
-        }
-
         function averageLabel(team) {
-            const mean = averageAccuracy(team);
-            if (mean === null) return '—';
+            if (!team.accuracyCount) return '—';
+            const mean = team.accuracySum / team.accuracyCount;
             return toPersianNum(Number(mean.toFixed(2))) + '٪';
         }
 
@@ -2011,8 +2002,6 @@
 
             // --- TAB 2: ROUNDS & MATCHES ---
             else if (currentSettingsTab === 'rounds') {
-                const teamOptions = tournamentData.teams.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
-
                 const roundsHtml = tournamentData.rounds.map((r, rIdx) => {
                     const matchesList = (r.matches || []).map((m, mIdx) => `
                         <div class="flex flex-wrap items-center gap-2 bg-slate-950/70 border border-slate-800 p-2.5 rounded-xl">
@@ -2523,6 +2512,26 @@
             }
         }
 
+        function applyServerTournamentData(decoded, silent) {
+            if (!decoded || typeof decoded !== 'object') return false;
+            const shouldApply =
+                !silent ||
+                !isAdmin ||
+                !tournamentData.updatedAt ||
+                (decoded.updatedAt && decoded.updatedAt >= tournamentData.updatedAt);
+
+            if (shouldApply) {
+                tournamentData = normalizeTournamentData(decoded);
+                try {
+                    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(tournamentData));
+                } catch (e) {}
+                renderAll();
+            }
+            updateSyncBadge('زنده (آنلاین)', 'live');
+            if (!silent) showToast('جدول با آخرین نتایج سرور بروزرسانی شد!');
+            return true;
+        }
+
         async function fetchFromGitHub(silent = true) {
             const { owner, repo, token } = ghSyncConfig;
             if (!owner || !repo) return false;
@@ -2531,39 +2540,69 @@
             if (icon && !silent) icon.classList.add('fa-spin');
 
             try {
-                const headers = { 'Accept': 'application/vnd.github.v3+json' };
-                if (token) headers['Authorization'] = `Bearer ${token}`;
+                // 1) If Super Admin has a token, read via GitHub API (instant, no CDN cache, gets fresh SHA)
+                if (token) {
+                    const headers = {
+                        'Accept': 'application/vnd.github.v3+json',
+                        'Authorization': `Bearer ${token}`
+                    };
+                    const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/data.json?t=${Date.now()}`;
+                    const res = await fetch(apiUrl, { headers, cache: 'no-store' });
 
-                const url = `https://api.github.com/repos/${owner}/${repo}/contents/data.json?t=${Date.now()}`;
-                const res = await fetch(url, { headers, cache: 'no-store' });
+                    if (res.status === 404) {
+                        if (!silent) showToast('هنوز اطلاعاتی روی سرور آنلاین ثبت نشده است.');
+                        return false;
+                    }
+                    if (res.ok) {
+                        const json = await res.json();
+                        lastKnownSha = json.sha || null;
+                        if (json.content) {
+                            const cleanB64 = json.content.replace(/\n/g, '');
+                            const decoded = decodeStateFromBase64(cleanB64);
+                            return applyServerTournamentData(decoded, silent);
+                        }
+                    }
+                }
 
-                if (res.status === 404) {
-                    // data.json not created yet on repo
+                // 2) For viewers (no token): try rate-limit-free public sources first (works on Iranian mobile IPs)
+                const publicSources = [
+                    `https://raw.githubusercontent.com/${owner}/${repo}/main/data.json?t=${Date.now()}`,
+                    `./data.json?t=${Date.now()}`
+                ];
+
+                for (const srcUrl of publicSources) {
+                    try {
+                        const res = await fetch(srcUrl, { cache: 'no-store' });
+                        if (res.ok) {
+                            const decoded = await res.json();
+                            return applyServerTournamentData(decoded, silent);
+                        }
+                    } catch (e) {
+                        // Try next fallback source
+                    }
+                }
+
+                // 3) Final fallback: unauthenticated GitHub API
+                const fallbackUrl = `https://api.github.com/repos/${owner}/${repo}/contents/data.json?t=${Date.now()}`;
+                const apiRes = await fetch(fallbackUrl, {
+                    headers: { 'Accept': 'application/vnd.github.v3+json' },
+                    cache: 'no-store'
+                });
+                if (apiRes.status === 404) {
                     if (!silent) showToast('هنوز اطلاعاتی روی سرور آنلاین ثبت نشده است.');
                     return false;
                 }
-
-                if (!res.ok) {
-                    throw new Error(`HTTP ${res.status}`);
-                }
-
-                const json = await res.json();
-                lastKnownSha = json.sha || null;
-                if (json.content) {
-                    const cleanB64 = json.content.replace(/\n/g, '');
-                    const decoded = decodeStateFromBase64(cleanB64);
-                    // Only overwrite if server data is newer or user explicitly refreshed
-                    if (!silent || !tournamentData.updatedAt || (decoded.updatedAt && decoded.updatedAt >= tournamentData.updatedAt)) {
-                        tournamentData = normalizeTournamentData(decoded);
-                        try {
-                            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(tournamentData));
-                        } catch (e) {}
-                        renderAll();
+                if (apiRes.ok) {
+                    const json = await apiRes.json();
+                    lastKnownSha = json.sha || null;
+                    if (json.content) {
+                        const cleanB64 = json.content.replace(/\n/g, '');
+                        const decoded = decodeStateFromBase64(cleanB64);
+                        return applyServerTournamentData(decoded, silent);
                     }
-                    updateSyncBadge('زنده (آنلاین)', 'live');
-                    if (!silent) showToast('جدول با آخرین نتایج سرور بروزرسانی شد!');
-                    return true;
                 }
+
+                if (!silent) showToast('خطا در دریافت اطلاعات از سرور گیت‌هاب', true);
             } catch (err) {
                 console.warn('GitHub fetch skipped/failed:', err);
                 if (!silent) showToast('خطا در دریافت اطلاعات از سرور گیت‌هاب', true);
