@@ -790,7 +790,9 @@
                 });
             });
 
+            const group = team => team.losses ? 2 : team.wins ? 0 : 1;
             const sorted = Object.values(stats).sort((a, b) => {
+                if (group(a) !== group(b)) return group(a) - group(b);
                 if (b.points !== a.points) return b.points - a.points;
                 if (tournamentData.tiebreakerWinner) {
                     if (a.id === tournamentData.tiebreakerWinner) return -1;
@@ -803,7 +805,7 @@
             const allRegularDone = totalMatchesCount > 0 && completedMatchesCount === totalMatchesCount;
             const first = sorted[0];
             const second = sorted[1];
-            const isTopTied = Boolean(first && second && (first.points === second.points) && completedMatchesCount > 0);
+            const isTopTied = Boolean(first && second && group(first) === group(second) && (first.points === second.points) && completedMatchesCount > 0);
             const needsTiebreaker = isTopTied && (allRegularDone || Boolean(tournamentData.tiebreakerWinner));
 
             return {
@@ -1111,6 +1113,11 @@
             container.innerHTML = tabsHtml + allTabBtn;
         }
 
+        function accuracyLabel(match, side) {
+            const value = match.accuracy?.[side];
+            return Number.isFinite(value) ? toPersianNum(value) + '٪' : 'ثبت نشده';
+        }
+
         function buildSingleRoundHtml(round, showRoundHeader = false) {
             const sc = tournamentData.scoring || { win: 3, draw: 1, loss: 0 };
             const matches = round.matches || [];
@@ -1141,24 +1148,33 @@
                     let actionArea = '';
                     if (isAdmin) {
                         actionArea = `
-                            <div class="mt-3 pt-3 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-2">
+                            <form data-match="${escapeHtml(m.id)}" onsubmit="event.preventDefault(); if(event.submitter) setMatchResult(this, event.submitter.value)" class="mt-3 pt-3 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-2">
+                                <div class="grid grid-cols-2 gap-3 w-full">
+                                    ${['p1', 'p2'].map(side => `
+                                        <label class="text-xs text-slate-300">دقت ${side === 'p1' ? p1Name : p2Name} (٪)
+                                            <input name="${side}" type="number" dir="ltr" min="0" max="100" step="any" required
+                                                value="${Number.isFinite(m.accuracy?.[side]) ? m.accuracy[side] : ''}"
+                                                placeholder="0 – 100" class="block w-full mt-1 rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-center text-white">
+                                        </label>
+                                    `).join('')}
+                                </div>
                                 <span class="text-[11px] text-slate-400">ثبت نتیجه:</span>
                                 <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
-                                    <button onclick="setMatchResult('${m.id}', 'p1')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition border ${
+                                    <button type="submit" value="p1" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition border ${
                                         currentRes === 'p1' 
                                             ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg shadow-emerald-500/20' 
                                             : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
                                     }">
                                         برد ${p1Name}
                                     </button>
-                                    <button onclick="setMatchResult('${m.id}', 'draw')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition border ${
+                                    <button type="submit" value="draw" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition border ${
                                         currentRes === 'draw' 
                                             ? 'bg-sky-400 text-slate-950 border-sky-300 shadow-lg shadow-sky-400/20' 
                                             : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
                                     }">
                                         مساوی
                                     </button>
-                                    <button onclick="setMatchResult('${m.id}', 'p2')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition border ${
+                                    <button type="submit" value="p2" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition border ${
                                         currentRes === 'p2' 
                                             ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg shadow-emerald-500/20' 
                                             : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
@@ -1166,12 +1182,12 @@
                                         برد ${p2Name}
                                     </button>
                                     ${currentRes ? `
-                                        <button onclick="setMatchResult('${m.id}', null)" class="px-2.5 py-1.5 rounded-lg text-xs bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition" title="پاک کردن نتیجه">
+                                        <button type="button" onclick="setMatchResult(this.form, null)" class="px-2.5 py-1.5 rounded-lg text-xs bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition" title="پاک کردن نتیجه">
                                             <i class="fa-solid fa-trash-can"></i>
                                         </button>
                                     ` : ''}
                                 </div>
-                            </div>
+                            </form>
                         `;
                     }
 
@@ -1194,6 +1210,7 @@
                                         : 'bg-slate-800/50 border-slate-800 text-white'
                                 }">
                                     <span class="text-sm sm:text-base font-extrabold break-words">${p1Name}</span>
+                                    ${currentRes ? `<span class="text-xs mt-1">دقت ${accuracyLabel(m, "p1")}</span>` : ""}
                                     <span class="text-[11px] mt-1 font-bold ${
                                         currentRes === 'p1' ? 'text-emerald-400' : currentRes === 'draw' ? 'text-sky-400' : 'text-slate-400'
                                     }">
@@ -1215,6 +1232,7 @@
                                         : 'bg-slate-800/50 border-slate-800 text-white'
                                 }">
                                     <span class="text-sm sm:text-base font-extrabold break-words">${p2Name}</span>
+                                    ${currentRes ? `<span class="text-xs mt-1">دقت ${accuracyLabel(m, "p2")}</span>` : ""}
                                     <span class="text-[11px] mt-1 font-bold ${
                                         currentRes === 'p2' ? 'text-emerald-400' : currentRes === 'draw' ? 'text-sky-400' : 'text-slate-400'
                                     }">
@@ -1222,6 +1240,10 @@
                                     </span>
                                 </div>
                             </div>
+                            ${currentRes ? `<button type="button" data-match="${escapeHtml(m.id)}" onclick="downloadMatchPNG(this.dataset.match)"
+                                class="mt-3 w-full rounded-lg py-2 text-xs font-bold text-amber-300 bg-amber-400/10 hover:bg-amber-400/20">
+                                <i class="fa-solid fa-download ml-1"></i> دانلود تصویر نتیجه (PNG)
+                            </button>` : ''}
                             ${actionArea}
                         </div>
                     `;
@@ -1638,207 +1660,213 @@
         // ==========================================
         // POSTER PNG GENERATOR (STANDINGS & PODIUM)
         // ==========================================
-        function drawRoundRect(ctx, x, y, w, h, r) {
-            ctx.beginPath();
-            ctx.moveTo(x + r, y);
-            ctx.lineTo(x + w - r, y);
-            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-            ctx.lineTo(x + w, y + h - r);
-            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-            ctx.lineTo(x + r, y + h);
-            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-            ctx.lineTo(x, y + r);
-            ctx.quadraticCurveTo(x, y, x + r, y);
-            ctx.closePath();
+        function loadPosterFonts() {
+            return Promise.all([600, 800].map(weight =>
+                document.fonts.load(weight + ' 34px Vazirmatn', 'شطرنج').catch(() => [])));
         }
+
+        function posterTheme(ctx, draw = false) {
+            const gold = '#ffda88', white = '#f6faf5', mint = '#69ebbe', muted = '#a6bebb';
+            const accent = draw ? '#94daff' : gold;
+            function box(x, y, w, h, r, color) {
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.roundRect(x, y, w, h, r);
+                ctx.fill();
+            }
+            function text(value, x, y, size, color, width, align = 'right', weight = 800) {
+                ctx.direction = 'rtl';
+                ctx.textAlign = align;
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = color;
+                const font = px => weight + ' ' + px + 'px Vazirmatn, Tahoma, sans-serif';
+                ctx.font = font(size);
+                const measured = ctx.measureText(value).width;
+                if (measured > width) ctx.font = font(Math.max(22, size * width / measured));
+                ctx.fillText(value, x, y, width);
+            }
+
+            // Emerald backdrop with a softly fading chessboard behind the knight.
+            const glow = ctx.createRadialGradient(246, 232, 10, 246, 232, 740);
+            glow.addColorStop(0, '#21675a');
+            glow.addColorStop(0.55, '#103832');
+            glow.addColorStop(1, '#091e20');
+            box(0, 0, 1200, ctx.canvas.height / 2, 0, glow);
+            for (let row = 0; row < 7; row++) {
+                for (let col = row % 2; col < 10; col += 2) {
+                    ctx.globalAlpha = 0.045 * (1 - col / 10);
+                    box(col * 66, row * 66, 66, 66, 0, white);
+                }
+            }
+            ctx.globalAlpha = 1;
+            // Original two-tone knight emblem, facing toward the result.
+            function knight(x, y, scale = 1) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.scale(scale, scale);
+                ctx.strokeStyle = accent + '55';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(0, 0, 140, 0, Math.PI * 2);
+                ctx.stroke();
+                const metal = ctx.createLinearGradient(-70, -100, 65, 110);
+                metal.addColorStop(0, '#fffbea');
+                metal.addColorStop(0.48, accent);
+                metal.addColorStop(1, draw ? '#57adda' : '#dc9742');
+                function shape(path, color) {
+                    ctx.fillStyle = color;
+                    ctx.fill(new Path2D(path));
+                }
+                shape('M-87 67 Q-111 -57 -15 -83 L-18 -104 L15 -85 L37 -103 L37 -72 L57 -54 L60 -37 L98 9 Q102 18 92 28 L78 40 L43 23 L24 24 L6 11 Q9 42 52 67 Z', metal);
+                shape('M-77 61 Q-66 -31 -12 -62 Q-50 -21 -48 43 L-26 20 L-36 67 H-78 Z', draw ? '#548fa4' : '#bb792e');
+                shape('M26 -49 L48 -42 L35 -36 Z M77 10 l9 4 -5 5 Z M4 -9 Q25 13 43 12 L25 18 Z', '#123635');
+                box(-86, 75, 156, 13, 6, metal);
+                box(-94, 94, 172, 10, 5, metal);
+                ctx.restore();
+            }
+            return {box, text, knight, gold, white, mint, muted, accent};
+        }
+
+        function drawMatchCard(ctx, round, index, result) {
+            const match = round.matches[index];
+            const draw = result === 'draw';
+            const {box, text, knight, white, mint, muted, accent} = posterTheme(ctx, draw);
+            box(60, 106, 1080, 1, 0, '#ffffff35');
+            text(tournamentData.title, 1140, 57, 34, white, 625);
+            text(round.title, 458, 57, 26, white, 254);
+            box(177, 42, 2, 30, 1, '#ffffff50');
+            text('میز ' + toPersianNum(index + 1), 111, 57, 26, white, 106, 'center');
+
+            knight(258, 272);
+
+            box(923, 153, 217, 56, 28, accent + '20');
+            text(draw ? 'نتیجه نهایی' : 'برنده مسابقه', 1031, 181, 26, accent, 190, 'center');
+            text(draw ? 'مساوی' : getTeamName(match[result]), 1140, 289, 94, white, 666);
+            text(draw ? 'هر دو بازیکن امتیاز برابر گرفتند' : 'مقابل ' + getTeamName(match[result === 'p1' ? 'p2' : 'p1']),
+                1138, 382, 33, muted, 660, 'right', 600);
+
+            // Fixed columns keep both players' numbers aligned in RTL.
+            box(46, 448, 1108, 308, 32, '#08191c');
+            text('بازیکن', 1098, 495, 24, muted, 300);
+            text('دقت بازی', 654, 495, 24, muted, 220);
+            text('امتیاز', 151, 495, 24, muted, 140, 'center');
+            box(88, 637, 1024, 1, 0, '#ffffff18');
+            ['p1', 'p2'].forEach((side, i) => {
+                const y = 580 + i * 114;
+                const outcome = draw ? 'draw' : result === side ? 'win' : 'loss';
+                const color = {win: mint, draw: accent, loss: '#ffa49c'}[outcome];
+                text(getTeamName(match[side]), 1098, y, 35, white, 263);
+                box(713, y - 24, 100, 48, 16, color + '1c');
+                text({win: 'برد', draw: 'مساوی', loss: 'باخت'}[outcome], 763, y, 22, color, 90, 'center');
+                text(accuracyLabel(match, side), 654, y, 32, white, 134);
+                const accuracy = match.accuracy?.[side];
+                if (Number.isFinite(accuracy)) {
+                    box(280, y - 6, 215, 12, 6, '#284044');
+                    const width = 215 * Math.min(100, Math.max(0, accuracy)) / 100;
+                    if (width) box(495 - width, y - 6, width, 12, 6, color);
+                }
+                text(toPersianNum(tournamentData.scoring[outcome]), 151, y, 40, white, 140, 'center');
+            });
+        }
+
+
+        window.downloadMatchPNG = async function(matchId) {
+            const round = tournamentData.rounds.find(r => r.matches?.some(m => m.id === matchId));
+            const result = tournamentData.matches[matchId];
+            if (!round || !result) return;
+            const index = round.matches.findIndex(m => m.id === matchId);
+            try {
+                await loadPosterFonts();
+                const canvas = document.createElement('canvas');
+                canvas.width = 2400;
+                canvas.height = 1600;
+                const ctx = canvas.getContext('2d');
+                ctx.scale(2, 2);
+                drawMatchCard(ctx, round, index, result);
+                const link = document.createElement('a');
+                link.download = 'chess-' + matchId + '.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            } catch (error) {
+                console.error(error);
+                showToast('ساخت تصویر نتیجه انجام نشد', true);
+            }
+        };
 
         window.downloadPosterPNG = async function(mode = 'standings') {
             try {
-                if (document.fonts && document.fonts.ready) {
-                    await document.fonts.ready;
-                }
+                await loadPosterFonts();
                 const calc = computeTournamentStats();
                 const teams = calc.sorted;
-                const width = 900;
-                const rowHeight = 58;
-                const headerHeight = 175;
-                const footerHeight = 70;
-                const podiumExtra = mode === 'podium' ? 230 : 0;
-                const tableHeight = 56 + Math.max(teams.length, 1) * rowHeight;
-                const height = headerHeight + podiumExtra + tableHeight + footerHeight;
-
+                const podium = mode === 'podium' && teams.length > 0;
+                const top = podium ? 556 : 338;
+                const rowHeight = 102;
+                const tableHeight = 104 + teams.length * rowHeight;
                 const canvas = document.createElement('canvas');
-                const scale = 2; // Retina crisp quality
-                canvas.width = width * scale;
-                canvas.height = height * scale;
+                canvas.width = 2400;
+                canvas.height = (top + tableHeight + 48) * 2;
                 const ctx = canvas.getContext('2d');
-                ctx.scale(scale, scale);
-
-                // Background Gradient
-                const bg = ctx.createLinearGradient(0, 0, width, height);
-                bg.addColorStop(0, '#0f172a');
-                bg.addColorStop(0.5, '#111c33');
-                bg.addColorStop(1, '#1e293b');
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, width, height);
-
-                // Subtle Top Gold Glow
-                const glow = ctx.createRadialGradient(width / 2, 0, 20, width / 2, 0, 420);
-                glow.addColorStop(0, 'rgba(251, 191, 36, 0.22)');
-                glow.addColorStop(1, 'rgba(251, 191, 36, 0)');
-                ctx.fillStyle = glow;
-                ctx.fillRect(0, 0, width, 300);
-
-                // Outer Border
-                drawRoundRect(ctx, 20, 20, width - 40, height - 40, 24);
-                ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
-                ctx.lineWidth = 2;
-                ctx.stroke();
-
-                // Header Title
-                ctx.direction = 'rtl';
-                ctx.textAlign = 'center';
-                ctx.fillStyle = '#fbbf24';
-                ctx.font = '800 18px Vazirmatn, sans-serif';
-                ctx.fillText(mode === 'podium' ? '🏆 قهرمانان و جدول نهایی مسابقات 🏆' : '♟️ جدول رده‌بندی رسمی مسابقات ♟️', width / 2, 72);
-
-                ctx.fillStyle = '#ffffff';
-                ctx.font = '900 34px Vazirmatn, sans-serif';
-                ctx.fillText(tournamentData.title || 'تورنمنت شطرنج', width / 2, 118);
-
-                ctx.fillStyle = '#94a3b8';
-                ctx.font = '500 15px Vazirmatn, sans-serif';
-                ctx.fillText(`بازی‌های برگزار شده: ${toPersianNum(calc.completedMatchesCount)} از ${toPersianNum(calc.totalMatchesCount)}`, width / 2, 148);
-
-                let currentY = headerHeight;
-
-                // Optional Podium Section
-                if (mode === 'podium' && teams.length > 0) {
-                    const top1 = teams[0];
-                    const top2 = teams[1];
-                    const top3 = teams[2];
-
-                    const drawPodiumCard = (player, x, y, w, h, borderCol, medal, label) => {
-                        if (!player) return;
-                        drawRoundRect(ctx, x, y, w, h, 18);
-                        ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
-                        ctx.fill();
-                        ctx.strokeStyle = borderCol;
-                        ctx.lineWidth = 2.5;
-                        ctx.stroke();
-
-                        ctx.textAlign = 'center';
-                        ctx.font = '32px sans-serif';
-                        ctx.fillText(medal, x + w / 2, y + 44);
-
-                        ctx.fillStyle = '#ffffff';
-                        ctx.font = '800 22px Vazirmatn, sans-serif';
-                        ctx.fillText(player.name, x + w / 2, y + 84);
-
-                        ctx.fillStyle = borderCol;
-                        ctx.font = '700 16px Vazirmatn, sans-serif';
-                        ctx.fillText(`${toPersianNum(player.points)} امتیاز • ${label}`, x + w / 2, y + 114);
-                    };
-
-                    drawPodiumCard(top1, width / 2 - 125, currentY + 10, 250, 145, '#fbbf24', '🥇', 'قهرمان');
-                    drawPodiumCard(top2, width / 2 + 145, currentY + 38, 220, 130, '#cbd5e1', '🥈', 'دوم');
-                    drawPodiumCard(top3, width / 2 - 365, currentY + 38, 220, 130, '#d97706', '🥉', 'سوم');
-
-                    currentY += podiumExtra;
+                ctx.scale(2, 2);
+                const {box, text, knight, gold, white, mint, muted} = posterTheme(ctx);
+                knight(208, 166, 0.88);
+                text(tournamentData.title, 1136, 73, 34, gold, 725);
+                text(podium ? 'رده‌بندی نهایی' : 'جدول رده‌بندی', 1136, 161, 76, white, 730);
+                const done = calc.completedMatchesCount;
+                const total = calc.totalMatchesCount;
+                text(toPersianNum(done) + ' از ' + toPersianNum(total) + ' بازی انجام شده', 1136, 260, 28, white, 350, 'right', 600);
+                box(412, 254, 332, 12, 6, '#ffffff22');
+                if (total && done) {
+                    const filled = 332 * done / total;
+                    box(744 - filled, 254, filled, 12, 6, mint);
                 }
 
-                // Standings Table Card
-                const padX = 52;
-                const tableW = width - padX * 2;
-                drawRoundRect(ctx, padX, currentY, tableW, tableHeight, 18);
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-                ctx.fill();
-                ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
-                ctx.lineWidth = 1.5;
-                ctx.stroke();
+                const medals = [gold, '#d3dfed', '#efad83'];
+                if (podium) {
+                    const leaders = teams.slice(0, 3);
+                    const width = (1108 - (leaders.length - 1) * 18) / leaders.length;
+                    leaders.forEach((team, i) => {
+                        const x = 1154 - width - i * (width + 18);
+                        const center = x + width / 2;
+                        box(x, 330, width, 198, 26, '#08191c');
+                        box(x, 330, width, 198, 26, medals[i] + '16');
+                        text(['مقام اول', 'مقام دوم', 'مقام سوم'][i], center, 374, 26, medals[i], width - 36, 'center');
+                        text(team.name, center, 432, 40, white, width - 36, 'center');
+                        text(toPersianNum(team.points) + ' امتیاز', center, 486, 26, medals[i], width - 36, 'center');
+                    });
+                }
 
-                // Table Columns X positions (RTL: right to left)
-                const colRank = width - padX - 42;
-                const colName = width - padX - 95;
-                const colPlayed = padX + 310;
-                const colW = padX + 245;
-                const colD = padX + 185;
-                const colL = padX + 125;
-                const colPts = padX + 55;
-
-                // Table Header Row
-                ctx.fillStyle = '#94a3b8';
-                ctx.font = '700 15px Vazirmatn, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText('رتبه', colRank, currentY + 35);
-                ctx.textAlign = 'right';
-                ctx.fillText('بازیکن / تیم', colName, currentY + 35);
-                ctx.textAlign = 'center';
-                ctx.fillText('بازی', colPlayed, currentY + 35);
-                ctx.fillStyle = '#34d399';
-                ctx.fillText('برد', colW, currentY + 35);
-                ctx.fillStyle = '#38bdf8';
-                ctx.fillText('مساوی', colD, currentY + 35);
-                ctx.fillStyle = '#fb7185';
-                ctx.fillText('باخت', colL, currentY + 35);
-                ctx.fillStyle = '#fbbf24';
-                ctx.fillText('امتیاز', colPts, currentY + 35);
-
-                // Divider
-                ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
-                ctx.beginPath();
-                ctx.moveTo(padX + 16, currentY + 52);
-                ctx.lineTo(width - padX - 16, currentY + 52);
-                ctx.stroke();
-
-                // Rows
-                teams.forEach((t, idx) => {
-                    const y = currentY + 56 + idx * rowHeight;
-                    if (idx === 0 && calc.completedMatchesCount > 0) {
-                        ctx.fillStyle = 'rgba(251, 191, 36, 0.1)';
-                        ctx.fillRect(padX + 2, y, tableW - 4, rowHeight);
-                    } else if (idx % 2 === 1) {
-                        ctx.fillStyle = 'rgba(255, 255, 255, 0.025)';
-                        ctx.fillRect(padX + 2, y, tableW - 4, rowHeight);
+                box(46, top, 1108, tableHeight, 32, '#08191c');
+                const columns = [
+                    ['played', 'بازی', 622, white],
+                    ['wins', 'برد', 510, mint],
+                    ['draws', 'مساوی', 394, '#a9d8fa'],
+                    ['losses', 'باخت', 274, '#ffa49c'],
+                    ['points', 'امتیاز', 139, gold]
+                ];
+                text('رتبه', 1084, top + 46, 25, muted, 86, 'center');
+                text('بازیکن', 1004, top + 46, 25, muted, 310);
+                for (const [, title, x] of columns) {
+                    text(title, x, top + 46, 25, muted, 108, 'center');
+                }
+                teams.forEach((team, index) => {
+                    const y = top + 88 + rowHeight * (index + 0.5);
+                    const medal = done && medals[index];
+                    if (index === 0 && done) {
+                        box(62, y - 48, 1076, 96, 20, '#ffda8814');
+                        box(1130, y - 28, 6, 56, 3, gold);
+                    } else {
+                        box(84, y - 51, 1032, 1, 0, '#ffffff1c');
                     }
-
-                    const midY = y + 36;
-                    ctx.textAlign = 'center';
-                    ctx.fillStyle = idx === 0 ? '#fbbf24' : '#e2e8f0';
-                    ctx.font = '800 18px Vazirmatn, sans-serif';
-                    const rankText = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : toPersianNum(idx + 1);
-                    ctx.fillText(rankText, colRank, midY);
-
-                    ctx.textAlign = 'right';
-                    ctx.fillStyle = '#ffffff';
-                    ctx.font = '800 19px Vazirmatn, sans-serif';
-                    ctx.fillText(t.name, colName, midY);
-
-                    ctx.textAlign = 'center';
-                    ctx.font = '700 17px Vazirmatn, sans-serif';
-                    ctx.fillStyle = '#cbd5e1';
-                    ctx.fillText(toPersianNum(t.played), colPlayed, midY);
-                    ctx.fillStyle = '#34d399';
-                    ctx.fillText(toPersianNum(t.wins), colW, midY);
-                    ctx.fillStyle = '#38bdf8';
-                    ctx.fillText(toPersianNum(t.draws), colD, midY);
-                    ctx.fillStyle = '#fb7185';
-                    ctx.fillText(toPersianNum(t.losses), colL, midY);
-
-                    // Points pill
-                    drawRoundRect(ctx, colPts - 28, y + 12, 56, 34, 10);
-                    ctx.fillStyle = 'rgba(251, 191, 36, 0.18)';
-                    ctx.fill();
-                    ctx.fillStyle = '#fbbf24';
-                    ctx.font = '900 19px Vazirmatn, sans-serif';
-                    ctx.fillText(toPersianNum(t.points), colPts, midY);
+                    if (medal) box(1054, y - 30, 60, 60, 30, medal);
+                    text(toPersianNum(index + 1), 1084, y, 29, medal ? '#102625' : muted, 54, 'center');
+                    text(team.name, 1004, y, 34, white, 310);
+                    box(86, y - 31, 106, 62, 18, '#ffda8817');
+                    for (const [key, , x, color] of columns) {
+                        const points = key === 'points';
+                        text(toPersianNum(team[key]), x, y, points ? 38 : 32, color, 90, 'center');
+                    }
                 });
 
-                // Footer
-                ctx.textAlign = 'center';
-                ctx.fillStyle = '#64748b';
-                ctx.font = '500 13px Vazirmatn, sans-serif';
-                ctx.fillText('ساخته‌شده با سامانه مدیریت تورنمنت شطرنج', width / 2, height - 35);
 
                 // Trigger PNG Download
                 const link = document.createElement('a');
@@ -2261,6 +2289,10 @@
             if (!r) return;
             const m = (r.matches || []).find(x => x.id === matchId);
             if (!m) return;
+            if (m[slot] === teamId) return;
+            delete m.accuracy;
+            delete tournamentData.matches[matchId];
+            tournamentData.tiebreakerWinner = null;
             m[slot] = teamId;
             renderAll();
             await persistTournamentData('ترکیب بازی بروزرسانی شد');
@@ -2663,12 +2695,21 @@
             renderAll();
         };
 
-        window.setMatchResult = async function(matchId, result) {
+        window.setMatchResult = async function(form, result) {
             if (!isAdmin) return;
+            const matchId = form.dataset.match;
+            const match = tournamentData.rounds.flatMap(r => r.matches || []).find(m => m.id === matchId);
+            if (!match) return;
             const updatedMatches = { ...(tournamentData.matches || {}) };
             if (result === null) {
+                delete match.accuracy;
                 delete updatedMatches[matchId];
             } else {
+                if (!form.reportValidity()) return;
+                match.accuracy = {
+                    p1: form.elements.p1.valueAsNumber,
+                    p2: form.elements.p2.valueAsNumber
+                };
                 updatedMatches[matchId] = result;
             }
             tournamentData.matches = updatedMatches;
@@ -2753,6 +2794,7 @@
         window.confirmResetScoresOnly = async function() {
             if (!isAdmin) return;
             tournamentData.matches = {};
+            tournamentData.rounds.forEach(round => (round.matches || []).forEach(match => delete match.accuracy));
             tournamentData.tiebreakerWinner = null;
             closeResetModal();
             renderAll();
