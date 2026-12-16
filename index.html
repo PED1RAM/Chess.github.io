@@ -217,7 +217,7 @@
                             <span class="text-xs text-amber-300 font-medium">تساوی امتیاز در صدر جدول!</span>
                         </div>
                         <h3 class="text-lg font-extrabold text-white mt-1">مسابقه تعیین قهرمان نهایی</h3>
-                        <p class="text-xs text-slate-300 mt-0.5">از آنجایی که نفر اول و دوم پس از پایان تمام دورها امتیاز برابری دارند، برنده این دیدار قهرمان تورنمنت خواهد شد.</p>
+                        <p class="text-xs text-slate-300 mt-0.5">از آنجایی که نفر اول و دوم پس از پایان تمام دورها در تعداد برد، میانگین دقت و امتیاز برابرند، برنده این دیدار قهرمان تورنمنت خواهد شد.</p>
                     </div>
                 </div>
             </div>
@@ -803,21 +803,26 @@
             });
 
             const group = team => team.losses ? 2 : team.wins ? 0 : 1;
+            const compareRank = (a, b) =>
+                group(a) - group(b) ||
+                b.wins - a.wins ||
+                (averageAccuracy(b) ?? -1) - (averageAccuracy(a) ?? -1) ||
+                b.points - a.points;
+
             const sorted = Object.values(stats).sort((a, b) => {
-                if (group(a) !== group(b)) return group(a) - group(b);
-                if (b.points !== a.points) return b.points - a.points;
+                const rank = compareRank(a, b);
+                if (rank) return rank;
                 if (tournamentData.tiebreakerWinner) {
                     if (a.id === tournamentData.tiebreakerWinner) return -1;
                     if (b.id === tournamentData.tiebreakerWinner) return 1;
                 }
-                if (b.wins !== a.wins) return b.wins - a.wins;
                 return a.initialOrder - b.initialOrder;
             });
 
             const allRegularDone = totalMatchesCount > 0 && completedMatchesCount === totalMatchesCount;
             const first = sorted[0];
             const second = sorted[1];
-            const isTopTied = Boolean(first && second && group(first) === group(second) && (first.points === second.points) && completedMatchesCount > 0);
+            const isTopTied = Boolean(first && second && compareRank(first, second) === 0 && completedMatchesCount > 0);
             const needsTiebreaker = isTopTied && (allRegularDone || Boolean(tournamentData.tiebreakerWinner));
 
             return {
@@ -1126,9 +1131,13 @@
             container.innerHTML = tabsHtml + allTabBtn;
         }
 
+        function averageAccuracy(team) {
+            return team.accuracyCount ? team.accuracySum / team.accuracyCount : null;
+        }
+
         function averageLabel(team) {
-            if (!team.accuracyCount) return '—';
-            const mean = team.accuracySum / team.accuracyCount;
+            const mean = averageAccuracy(team);
+            if (mean === null) return '—';
             return toPersianNum(Number(mean.toFixed(2))) + '٪';
         }
 
