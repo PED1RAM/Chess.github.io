@@ -269,6 +269,7 @@
                                     <th class="py-2.5 px-1.5 text-center text-emerald-400" title="برد">ب</th>
                                     <th class="py-2.5 px-1.5 text-center text-sky-400" title="مساوی">م</th>
                                     <th class="py-2.5 px-1.5 text-center text-rose-400" title="باخت">خ</th>
+                                    <th class="py-2.5 px-1.5 text-center text-teal-300 whitespace-nowrap" title="بدون بازی‌های انصرافی و بازی‌های فاقد دقت">میانگین دقت</th>
                                     <th class="py-2.5 px-2 text-center font-bold text-amber-400">امتیاز</th>
                                 </tr>
                             </thead>
@@ -746,6 +747,8 @@
                     wins: 0,
                     draws: 0,
                     losses: 0,
+                    accuracySum: 0,
+                    accuracyCount: 0,
                     points: 0,
                     form: [] // array of 'W' | 'D' | 'L' in round order
                 };
@@ -763,6 +766,15 @@
                         completedMatchesCount++;
                         stats[m.p1].played++;
                         stats[m.p2].played++;
+                        // A measured zero counts. Forfeit zeros and missing measurements do not.
+                        if (!m.abandonedBy) {
+                            for (const side of ['p1', 'p2']) {
+                                const accuracy = m.accuracy?.[side];
+                                if (!Number.isFinite(accuracy)) continue;
+                                stats[m[side]].accuracySum += accuracy;
+                                stats[m[side]].accuracyCount++;
+                            }
+                        }
 
                         if (res === 'p1') {
                             stats[m.p1].wins++;
@@ -927,7 +939,7 @@
             countBadge.textContent = `${toPersianNum(calc.completedMatchesCount)} از ${toPersianNum(calc.totalMatchesCount)} بازی`;
 
             if (calc.sorted.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400 text-xs">هنوز بازیکنی ثبت نشده است.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400 text-xs">هنوز بازیکنی ثبت نشده است.</td></tr>`;
             } else {
                 tbody.innerHTML = calc.sorted.map((team, idx) => {
                     const rank = idx + 1;
@@ -966,6 +978,7 @@
                             <td class="py-3 px-1.5 text-center text-emerald-400 font-medium">${toPersianNum(team.wins)}</td>
                             <td class="py-3 px-1.5 text-center text-sky-400 font-medium">${toPersianNum(team.draws)}</td>
                             <td class="py-3 px-1.5 text-center text-rose-400 font-medium">${toPersianNum(team.losses)}</td>
+                            <td class="py-3 px-1.5 text-center text-teal-300 font-bold">${averageLabel(team)}</td>
                             <td class="py-3 px-2 text-center">
                                 <span class="inline-block min-w-[2rem] py-0.5 px-2 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-black text-sm">
                                     ${toPersianNum(team.points)}
@@ -1113,6 +1126,12 @@
             container.innerHTML = tabsHtml + allTabBtn;
         }
 
+        function averageLabel(team) {
+            if (!team.accuracyCount) return '—';
+            const mean = team.accuracySum / team.accuracyCount;
+            return toPersianNum(Number(mean.toFixed(2))) + '٪';
+        }
+
         function accuracyLabel(match, side) {
             const value = match.accuracy?.[side];
             return Number.isFinite(value) ? toPersianNum(value) + '٪' : 'ثبت نشده';
@@ -1187,6 +1206,17 @@
                                         </button>
                                     ` : ''}
                                 </div>
+                                <details class="w-full text-xs text-slate-400">
+                                    <summary class="cursor-pointer py-2 text-rose-300">ثبت انصراف از بازی</summary>
+                                    <p class="mb-2 leading-6">بازیکن منصرف بازنده است. دقت هر دو صفر ثبت می‌شود و در میانگین دقت آن‌ها محاسبه نمی‌شود.</p>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        ${['p1', 'p2'].map(side => `
+                                            <button type="button" onclick="setMatchResult(this.form, null, '${side}')"
+                                                class="rounded-lg bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 p-2">
+                                                انصراف ${side === 'p1' ? p1Name : p2Name}
+                                            </button>`).join('')}
+                                    </div>
+                                </details>
                             </form>
                         `;
                     }
@@ -1200,6 +1230,9 @@
                                 </span>
                                 ${statusBadge}
                             </div>
+                            ${currentRes && m.abandonedBy ? `
+                                <p class="mb-3 text-xs text-rose-300">انصراف ${m.abandonedBy === 'p1' ? p1Name : p2Name} · بدون تأثیر بر میانگین دقت</p>
+                            ` : ''}
 
                             <div class="grid grid-cols-7 items-center gap-2 text-center py-1.5">
                                 <div class="col-span-3 flex flex-col items-center p-2.5 rounded-xl border ${
@@ -1487,7 +1520,7 @@
                         let outcome = 'D';
                         if ((isP1 && res === 'p1') || (!isP1 && res === 'p2')) outcome = 'W';
                         else if ((isP1 && res === 'p2') || (!isP1 && res === 'p1')) outcome = 'L';
-                        playedList.push({ roundTitle: r.title, oppName, outcome });
+                        playedList.push({ roundTitle: r.title, oppName, outcome, abandoned: m.abandonedBy && getTeamName(m[m.abandonedBy]) });
                     } else {
                         upcomingList.push({ roundTitle: r.title, oppName });
                     }
@@ -1514,6 +1547,7 @@
                             <div>
                                 <span class="text-slate-400 ml-1.5">${escapeHtml(item.roundTitle)}:</span>
                                 <span class="font-bold text-white">مقابل ${escapeHtml(item.oppName)}</span>
+                                ${item.abandoned ? `<span class="block text-rose-300">انصراف ${escapeHtml(item.abandoned)}</span>` : ""}
                             </div>
                             ${badge}
                         </div>
@@ -1742,7 +1776,7 @@
             box(923, 153, 217, 56, 28, accent + '20');
             text(draw ? 'نتیجه نهایی' : 'برنده مسابقه', 1031, 181, 26, accent, 190, 'center');
             text(draw ? 'مساوی' : getTeamName(match[result]), 1140, 289, 94, white, 666);
-            text(draw ? 'هر دو بازیکن امتیاز برابر گرفتند' : 'مقابل ' + getTeamName(match[result === 'p1' ? 'p2' : 'p1']),
+            text(draw ? 'هر دو بازیکن امتیاز برابر گرفتند' : (match.abandonedBy ? 'با انصراف ' : 'مقابل ') + getTeamName(match[result === 'p1' ? 'p2' : 'p1']),
                 1138, 382, 33, muted, 660, 'right', 600);
 
             // Fixed columns keep both players' numbers aligned in RTL.
@@ -1837,16 +1871,17 @@
 
                 box(46, top, 1108, tableHeight, 32, '#08191c');
                 const columns = [
-                    ['played', 'بازی', 622, white],
-                    ['wins', 'برد', 510, mint],
-                    ['draws', 'مساوی', 394, '#a9d8fa'],
-                    ['losses', 'باخت', 274, '#ffa49c'],
+                    ['played', 'بازی', 708, white],
+                    ['wins', 'برد', 612, mint],
+                    ['draws', 'مساوی', 512, '#a9d8fa'],
+                    ['losses', 'باخت', 408, '#ffa49c'],
+                    ['accuracy', 'میانگین دقت', 282, mint],
                     ['points', 'امتیاز', 139, gold]
                 ];
                 text('رتبه', 1084, top + 46, 25, muted, 86, 'center');
-                text('بازیکن', 1004, top + 46, 25, muted, 310);
+                text('بازیکن', 1004, top + 46, 25, muted, 238);
                 for (const [, title, x] of columns) {
-                    text(title, x, top + 46, 25, muted, 108, 'center');
+                    text(title, x, top + 46, 25, muted, x === 282 ? 140 : 96, 'center');
                 }
                 teams.forEach((team, index) => {
                     const y = top + 88 + rowHeight * (index + 0.5);
@@ -1859,9 +1894,11 @@
                     }
                     if (medal) box(1054, y - 30, 60, 60, 30, medal);
                     text(toPersianNum(index + 1), 1084, y, 29, medal ? '#102625' : muted, 54, 'center');
-                    text(team.name, 1004, y, 34, white, 310);
+                    text(team.name, 1004, y, 34, white, 238);
                     box(86, y - 31, 106, 62, 18, '#ffda8817');
+                    text(averageLabel(team), 282, y, 29, mint, 130, 'center');
                     for (const [key, , x, color] of columns) {
+                        if (key === 'accuracy') continue;
                         const points = key === 'points';
                         text(toPersianNum(team[key]), x, y, points ? 38 : 32, color, 90, 'center');
                     }
@@ -2291,6 +2328,7 @@
             if (!m) return;
             if (m[slot] === teamId) return;
             delete m.accuracy;
+            delete m.abandonedBy;
             delete tournamentData.matches[matchId];
             tournamentData.tiebreakerWinner = null;
             m[slot] = teamId;
@@ -2695,17 +2733,24 @@
             renderAll();
         };
 
-        window.setMatchResult = async function(form, result) {
+        window.setMatchResult = async function(form, result, abandonedBy = null) {
             if (!isAdmin) return;
             const matchId = form.dataset.match;
             const match = tournamentData.rounds.flatMap(r => r.matches || []).find(m => m.id === matchId);
             if (!match) return;
             const updatedMatches = { ...(tournamentData.matches || {}) };
-            if (result === null) {
+            if (abandonedBy) {
+                if (!confirm('انصراف ' + getTeamName(match[abandonedBy]) + ' و برد حریف ثبت شود؟')) return;
+                match.abandonedBy = abandonedBy;
+                match.accuracy = {p1: 0, p2: 0};
+                updatedMatches[matchId] = abandonedBy === 'p1' ? 'p2' : 'p1';
+            } else if (result === null) {
+                delete match.abandonedBy;
                 delete match.accuracy;
                 delete updatedMatches[matchId];
             } else {
                 if (!form.reportValidity()) return;
+                delete match.abandonedBy;
                 match.accuracy = {
                     p1: form.elements.p1.valueAsNumber,
                     p2: form.elements.p2.valueAsNumber
@@ -2794,7 +2839,10 @@
         window.confirmResetScoresOnly = async function() {
             if (!isAdmin) return;
             tournamentData.matches = {};
-            tournamentData.rounds.forEach(round => (round.matches || []).forEach(match => delete match.accuracy));
+            tournamentData.rounds.forEach(round => (round.matches || []).forEach(match => {
+                delete match.accuracy;
+                delete match.abandonedBy;
+            }));
             tournamentData.tiebreakerWinner = null;
             closeResetModal();
             renderAll();
@@ -2852,7 +2900,7 @@
             text += `━━━━━━━━━━━━━━━\n`;
             calc.sorted.forEach((t, i) => {
                 const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${toPersianNum(i + 1)}-`;
-                text += `${medal} ${t.name} : ${toPersianNum(t.points)} امتیاز (${toPersianNum(t.played)} بازی)\n`;
+                text += `${medal} ${t.name} : ${toPersianNum(t.points)} امتیاز (${toPersianNum(t.played)} بازی) · میانگین دقت ${averageLabel(t)}\n`;
             });
             text += `━━━━━━━━━━━━━━━\n`;
             text += `📊 بازی‌های انجام شده: ${toPersianNum(calc.completedMatchesCount)} از ${toPersianNum(calc.totalMatchesCount)}\n`;
