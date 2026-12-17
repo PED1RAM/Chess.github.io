@@ -809,6 +809,7 @@
             });
 
             const group = team => team.losses ? 2 : team.wins ? 0 : 1;
+            const avgAccuracy = team => team.accuracyCount > 0 ? (team.accuracySum / team.accuracyCount) : -1;
             const sorted = Object.values(stats).sort((a, b) => {
                 if (group(a) !== group(b)) return group(a) - group(b);
                 if (b.points !== a.points) return b.points - a.points;
@@ -817,6 +818,9 @@
                     if (b.id === tournamentData.tiebreakerWinner) return 1;
                 }
                 if (b.wins !== a.wins) return b.wins - a.wins;
+                const accA = avgAccuracy(a);
+                const accB = avgAccuracy(b);
+                if (Math.abs(accB - accA) > 1e-9) return accB - accA;
                 return a.initialOrder - b.initialOrder;
             });
 
