@@ -1382,9 +1382,45 @@
                 </div>
             ` : '';
 
+            // Count completed matches in this round for the round header / download bar
+            const doneInRound = matches.filter(m => {
+                const res = tournamentData.matches?.[m.id];
+                return res === 'p1' || res === 'p2' || res === 'draw';
+            }).length;
+
+            // Round action bar with PNG poster download button (single-round & all-rounds views)
+            const roundHeaderBar = matches.length > 0
+                ? (showRoundHeader
+                    ? `<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800 first:border-t-0 first:pt-0">
+                            <h3 class="text-sm font-black text-amber-400 flex items-center gap-2">
+                                <i class="fa-solid fa-flag"></i>
+                                <span>${escapeHtml(round.title)}</span>
+                                <span class="text-[11px] font-medium text-slate-400">(${toPersianNum(doneInRound)} از ${toPersianNum(matches.length)})</span>
+                            </h3>
+                            <button type="button" data-round="${escapeHtml(round.id)}" onclick="downloadRoundPNG(this.dataset.round)"
+                                class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-bold transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-camera"></i>
+                                <span>تصویر این دور (PNG)</span>
+                            </button>
+                       </div>`
+                    : `<div class="flex flex-wrap items-center justify-between gap-2.5 rounded-xl bg-slate-900/70 border border-slate-800 px-3.5 py-2.5">
+                            <div class="flex items-center gap-2 text-xs sm:text-sm">
+                                <span class="font-black text-amber-300">${escapeHtml(round.title)}</span>
+                                <span class="text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 font-medium">${toPersianNum(doneInRound)} از ${toPersianNum(matches.length)} بازی</span>
+                            </div>
+                            <button type="button" data-round="${escapeHtml(round.id)}" onclick="downloadRoundPNG(this.dataset.round)"
+                                class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-camera"></i>
+                                <span>دانلود تصویر نتایج ${escapeHtml(round.title)} (PNG)</span>
+                            </button>
+                       </div>`)
+                : (showRoundHeader
+                    ? `<h3 class="text-sm font-black text-amber-400 flex items-center gap-2 pt-2 border-t border-slate-800 first:border-t-0 first:pt-0"><i class="fa-solid fa-flag"></i> ${escapeHtml(round.title)}</h3>`
+                    : '');
+
             return `
                 <div class="space-y-3">
-                    ${showRoundHeader ? `<h3 class="text-sm font-black text-amber-400 flex items-center gap-2 pt-2 border-t border-slate-800 first:border-t-0 first:pt-0"><i class="fa-solid fa-flag"></i> ${escapeHtml(round.title)}</h3>` : ''}
+                    ${roundHeaderBar}
                     ${matchesHtml}
                     ${byeHtml}
                 </div>
@@ -2090,6 +2126,235 @@
             } catch (error) {
                 console.error(error);
                 showToast('ساخت تصویر نتیجه انجام نشد', true);
+            }
+        };
+
+        /**
+         * Renders a high-resolution RTL poster card summarizing all matches, scores,
+         * accuracy percentages, abandonment notes, and resting players for a single round.
+         */
+        function drawRoundCard(ctx, round, restingTeams, layout) {
+            const matches = round.matches || [];
+            const sc = tournamentData.scoring || { win: 3, draw: 1, loss: 0 };
+            const isPlayed = m => {
+                const res = tournamentData.matches?.[m.id];
+                return res === 'p1' || res === 'p2' || res === 'draw';
+            };
+            const done = matches.filter(isPlayed).length;
+            const total = matches.length;
+
+            // Reuse the shared emerald-and-gold tournament poster backdrop & emblem
+            const { box, knight, gold, white, mint, muted } = posterTheme(ctx);
+            const drawColor = '#94daff';
+            const lossColor = '#ffa49c';
+
+            function strokeBox(x, y, w, h, r, strokeColor, lineWidth = 1.5) {
+                ctx.strokeStyle = strokeColor;
+                ctx.lineWidth = lineWidth;
+                ctx.beginPath();
+                ctx.roundRect(x, y, w, h, r);
+                ctx.stroke();
+            }
+
+            // Custom fitText supports smaller badges without forcing a 22px minimum
+            function fitText(value, x, y, size, color, width, align = 'center', weight = 800, dir = 'rtl') {
+                ctx.direction = dir;
+                ctx.textAlign = align;
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = color;
+                const family = dir === 'ltr' ? '"Russo One", Vazirmatn, sans-serif' : 'Vazirmatn, Tahoma, sans-serif';
+                ctx.font = `${weight} ${size}px ${family}`;
+                const measured = ctx.measureText(value).width;
+                if (measured > width && measured > 0) {
+                    ctx.font = `${weight} ${Math.max(14, (size * width) / measured)}px ${family}`;
+                }
+                ctx.fillText(value, x, y, width);
+            }
+
+            function formatScoreDelta(outcome) {
+                const pts = Number(sc[outcome]) || 0;
+                if ((outcome === 'win' || outcome === 'draw') && pts > 0) {
+                    return `+${toPersianNum(pts)} امتیاز`;
+                }
+                return `${toPersianNum(pts)} امتیاز`;
+            }
+
+            // Header section
+            knight(175, 134, 0.72);
+            fitText(tournamentData.title || 'تورنمنت شطرنج', 1140, 66, 32, gold, 760, 'right', 800);
+
+            const headingTitle = total > 0 && done === total
+                ? `نتایج ${round.title}`
+                : done > 0
+                    ? `برنامه و نتایج ${round.title}`
+                    : `برنامه ${round.title}`;
+            fitText(headingTitle, 1140, 142, 62, white, 760, 'right', 900);
+
+            // Progress summary & RTL fill bar
+            fitText(`${toPersianNum(done)} از ${toPersianNum(total)} بازی انجام شده`, 1140, 222, 26, white, 360, 'right', 600);
+            box(410, 216, 340, 12, 6, '#ffffff22');
+            if (total > 0 && done > 0) {
+                const filled = (340 * done) / total;
+                box(750 - filled, 216, filled, 12, 6, done === total ? gold : mint);
+            }
+
+            // Main dark matches container panel
+            const { top, padY, rowH, gap, matchesHeight, panelHeight } = layout;
+            box(46, top, 1108, panelHeight, 32, '#08191c');
+            strokeBox(46, top, 1108, panelHeight, 32, '#ffffff14', 1.5);
+
+            // Render each match card row
+            matches.forEach((m, idx) => {
+                const res = isPlayed(m) ? tournamentData.matches[m.id] : null;
+                const p1Name = getTeamName(m.p1);
+                const p2Name = getTeamName(m.p2);
+                const yTop = top + padY + idx * (rowH + gap);
+
+                // Match sub-card surface
+                box(74, yTop, 1052, rowH, 22, '#0e2428');
+                strokeBox(74, yTop, 1052, rowH, 22, '#ffffff18', 1.5);
+
+                // Top metadata strip: Table number (right), forfeit note (center), status badge (left)
+                const yStrip = yTop + 30;
+                fitText(`میز شماره ${toPersianNum(idx + 1)}`, 1098, yStrip, 22, muted, 170, 'right', 700);
+
+                if (res && m.abandonedBy) {
+                    const abdName = getTeamName(m[m.abandonedBy]);
+                    fitText(`انصراف ${abdName} · بدون تأثیر بر میانگین دقت`, 600, yStrip, 18, lossColor, 450, 'center', 600);
+                }
+
+                let badgeLabel = 'برگزار نشده';
+                let badgeBg = '#ffffff14';
+                let badgeFg = muted;
+                if (res === 'p1') {
+                    badgeLabel = `برد ${p1Name}`;
+                    badgeBg = '#69ebbe22';
+                    badgeFg = mint;
+                } else if (res === 'p2') {
+                    badgeLabel = `برد ${p2Name}`;
+                    badgeBg = '#69ebbe22';
+                    badgeFg = mint;
+                } else if (res === 'draw') {
+                    badgeLabel = 'مساوی';
+                    badgeBg = '#94daff22';
+                    badgeFg = drawColor;
+                }
+                box(102, yTop + 12, 240, 36, 18, badgeBg);
+                fitText(badgeLabel, 222, yStrip, 19, badgeFg, 212, 'center', 800);
+
+                // Subtle separator under metadata strip
+                box(102, yTop + 58, 996, 1, 0, '#ffffff14');
+
+                // Match body: Player 1 (right), VS circle (center), Player 2 (left)
+                const yCenter = yTop + 104;
+                const drawSideBox = (side, name, boxX, nameX, nameAlign, statsX) => {
+                    const outcome = !res ? null : res === 'draw' ? 'draw' : res === side ? 'win' : 'loss';
+                    const bgCol = outcome === 'win' ? '#69ebbe18' : outcome === 'draw' ? '#94daff14' : '#ffffff08';
+                    const borderCol = outcome === 'win' ? '#69ebbe66' : outcome === 'draw' ? '#94daff4d' : '#ffffff14';
+                    const scoreCol = outcome === 'win' ? mint : outcome === 'draw' ? drawColor : lossColor;
+
+                    box(boxX, yCenter - 36, 442, 72, 18, bgCol);
+                    strokeBox(boxX, yCenter - 36, 442, 72, 18, borderCol, outcome === 'win' ? 2 : 1.2);
+
+                    fitText(name, nameX, yCenter, 30, outcome === 'win' ? '#d7fff0' : white, 220, nameAlign, 800);
+
+                    if (outcome) {
+                        fitText(formatScoreDelta(outcome), statsX, yCenter - 14, 21, scoreCol, 156, 'center', 800);
+                        fitText(`دقت ${accuracyLabel(m, side)}`, statsX, yCenter + 15, 18, '#cbd5e1', 156, 'center', 600);
+                    } else {
+                        fitText('—', statsX, yCenter, 24, muted, 120, 'center', 700);
+                    }
+                };
+
+                drawSideBox('p1', p1Name, 656, 1074, 'right', 748);
+                drawSideBox('p2', p2Name, 102, 126, 'left', 452);
+
+                // Center VS circle badge
+                ctx.fillStyle = '#173439';
+                ctx.beginPath();
+                ctx.arc(600, yCenter, 27, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff2a';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                fitText('VS', 600, yCenter + 1, 19, gold, 44, 'center', 900, 'ltr');
+            });
+
+            // Optional resting (bye) players bar
+            if (restingTeams.length > 0) {
+                const yBye = top + padY + matchesHeight + 18;
+                box(74, yBye, 1052, 68, 18, '#ffda8814');
+                strokeBox(74, yBye, 1052, 68, 18, '#ffda8840', 1.5);
+                const restingNames = restingTeams.map(t => t.name).join(' ، ');
+                fitText(`استراحت در ${round.title}: ${restingNames}`, 600, yBye + 34, 24, gold, 1000, 'center', 800);
+            }
+
+            // Minimal scoring legend footer
+            fitText(
+                `برد: ${toPersianNum(sc.win)} امتیاز  •  مساوی: ${toPersianNum(sc.draw)} امتیاز  •  باخت: ${toPersianNum(sc.loss)} امتیاز`,
+                600,
+                top + panelHeight + 31,
+                20,
+                muted,
+                900,
+                'center',
+                600
+            );
+        }
+
+        /**
+         * Exports a PNG poster image containing the schedule, scores, and accuracy
+         * stats for the requested round ID.
+         */
+        window.downloadRoundPNG = async function(roundId) {
+            const round = (tournamentData.rounds || []).find(r => r.id === roundId);
+            if (!round) return;
+            const matches = round.matches || [];
+            if (matches.length === 0) {
+                showToast('هنوز مسابقه‌ای در این دور ثبت نشده است!', true);
+                return;
+            }
+
+            try {
+                await loadPosterFonts();
+
+                // Detect resting (bye) players for this round
+                const playingTeamIds = new Set();
+                matches.forEach(m => {
+                    playingTeamIds.add(m.p1);
+                    playingTeamIds.add(m.p2);
+                });
+                const restingTeams = (tournamentData.teams || []).filter(t => !playingTeamIds.has(t.id));
+
+                // Compute dynamic canvas height based on number of tables & bye bar
+                const top = 286;
+                const padY = 26;
+                const rowH = 152;
+                const gap = 16;
+                const matchesHeight = matches.length * rowH + Math.max(0, matches.length - 1) * gap;
+                const byeHeight = restingTeams.length > 0 ? 68 + 18 : 0;
+                const panelHeight = padY * 2 + matchesHeight + byeHeight;
+                const footerHeight = 62;
+                const totalHeight = top + panelHeight + footerHeight;
+
+                const canvas = document.createElement('canvas');
+                canvas.width = 2400;
+                canvas.height = totalHeight * 2;
+                const ctx = canvas.getContext('2d');
+                ctx.scale(2, 2);
+
+                drawRoundCard(ctx, round, restingTeams, { top, padY, rowH, gap, matchesHeight, panelHeight });
+
+                const safeId = String(round.id || 'results').replace(/[^a-zA-Z0-9_-]/g, '');
+                const link = document.createElement('a');
+                link.download = `chess-round-${safeId || 'results'}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+
+                showToast(`پوستر نتایج ${round.title} (PNG) با موفقیت دانلود شد!`);
+            } catch (error) {
+                console.error('Round poster generation error:', error);
+                showToast('ساخت تصویر نتایج این دور انجام نشد', true);
             }
         };
 
