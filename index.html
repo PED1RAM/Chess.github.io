@@ -67,43 +67,27 @@
             pointer-events: none;
             z-index: 60;
         }
-        /* Fiery Stacked VS Emblem for Final Match */
-        @keyframes flameFlicker {
-            0%, 100% { transform: scale(1) rotate(-1.5deg); opacity: 0.92; }
-            35% { transform: scale(1.07, 1.13) rotate(1.5deg); opacity: 1; }
-            65% { transform: scale(0.97, 1.06) rotate(-1deg); opacity: 0.9; }
-        }
-        @keyframes fireGlowPulse {
-            0%, 100% { opacity: 0.65; transform: scale(0.95); }
-            50% { opacity: 1; transform: scale(1.12); }
-        }
+        /* Realistic Compact Fiery Stacked VS Emblem */
         .fiery-vs-wrap {
             position: relative;
-            width: 72px;
-            height: 82px;
+            width: 58px;
+            height: 76px;
             display: flex;
             align-items: center;
             justify-content: center;
             user-select: none;
+            overflow: visible;
         }
-        .fiery-vs-glow {
+        .fiery-vs-canvas {
             position: absolute;
-            inset: 2px;
-            border-radius: 9999px;
-            background: radial-gradient(circle, rgba(251, 191, 36, 0.55) 0%, rgba(239, 68, 68, 0.38) 48%, transparent 74%);
-            filter: blur(8px);
-            animation: fireGlowPulse 2s ease-in-out infinite;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -56%);
+            width: 96px;
+            height: 112px;
             pointer-events: none;
-        }
-        .fiery-vs-flames {
-            position: absolute;
-            inset: -12px -10px -6px -10px;
-            width: calc(100% + 20px);
-            height: calc(100% + 18px);
-            transform-origin: center bottom;
-            animation: flameFlicker 1.35s ease-in-out infinite;
-            filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.85));
-            pointer-events: none;
+            z-index: 1;
+            mix-blend-mode: screen;
         }
         .fiery-vs-letters {
             position: relative;
@@ -113,27 +97,27 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            line-height: 0.78;
+            line-height: 0.76;
             direction: ltr;
-            transform: skewX(-10deg) rotate(-6deg);
+            transform: skewX(-10deg) rotate(-5deg);
         }
         .fiery-vs-v,
         .fiery-vs-s {
             display: block;
-            font-size: 1.95rem;
+            font-size: 1.65rem;
             font-weight: 900;
-            background: linear-gradient(180deg, #fffde7 0%, #fde047 36%, #f97316 74%, #dc2626 100%);
+            background: linear-gradient(180deg, #ffffff 0%, #fef08a 34%, #f97316 74%, #b91c1c 100%);
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
-            -webkit-text-stroke: 1px rgba(124, 45, 18, 0.75);
-            filter: drop-shadow(0 0 6px rgba(251, 146, 60, 0.95)) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85));
+            -webkit-text-stroke: 0.9px rgba(69, 10, 10, 0.85);
+            filter: drop-shadow(0 0 5px rgba(251, 146, 60, 0.9)) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.9));
         }
         .fiery-vs-v {
-            transform: translateX(-6px);
+            transform: translateX(-5px);
         }
         .fiery-vs-s {
-            transform: translateX(6px);
+            transform: translateX(5px);
         }
     </style>
 </head>
@@ -1489,26 +1473,7 @@
 
                             <div class="col-span-1 flex flex-col items-center justify-center">
                                 <div class="fiery-vs-wrap" aria-label="VS">
-                                    <div class="fiery-vs-glow"></div>
-                                    <svg class="fiery-vs-flames" viewBox="0 0 120 130" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <defs>
-                                            <linearGradient id="outerFlameGrad" x1="60" y1="120" x2="60" y2="8" gradientUnits="userSpaceOnUse">
-                                                <stop offset="0%" stop-color="#991b1b" />
-                                                <stop offset="45%" stop-color="#ea580c" />
-                                                <stop offset="85%" stop-color="#f59e0b" />
-                                                <stop offset="100%" stop-color="#fef08a" />
-                                            </linearGradient>
-                                            <linearGradient id="innerFlameGrad" x1="60" y1="115" x2="60" y2="30" gradientUnits="userSpaceOnUse">
-                                                <stop offset="0%" stop-color="#f97316" />
-                                                <stop offset="60%" stop-color="#facc15" />
-                                                <stop offset="100%" stop-color="#fffbeb" />
-                                            </linearGradient>
-                                        </defs>
-                                        <path d="M60 8C74 28 96 42 98 72C100 97 84 118 60 120C36 118 20 97 22 72C24 44 43 32 48 16C52 24 56 26 60 8Z" fill="url(#outerFlameGrad)" opacity="0.92" />
-                                        <path d="M29 52C14 68 16 96 34 112C26 95 31 76 42 64C35 61 32 57 29 52Z" fill="#dc2626" opacity="0.75" />
-                                        <path d="M91 48C106 66 104 95 86 112C94 94 89 75 78 62C85 59 88 54 91 48Z" fill="#ea580c" opacity="0.75" />
-                                        <path d="M60 32C70 48 82 58 82 80C82 99 72 113 60 115C48 113 38 99 38 80C38 60 50 50 60 32Z" fill="url(#innerFlameGrad)" opacity="0.9" />
-                                    </svg>
+                                    <canvas id="vsFireCanvas" class="fiery-vs-canvas"></canvas>
                                     <div class="fiery-vs-letters">
                                         <span class="fiery-vs-v">V</span>
                                         <span class="fiery-vs-s">S</span>
@@ -1534,8 +1499,10 @@
                         ${adminButtons}
                     </div>
                 `;
+                startVsFireAnimation();
             } else {
                 tiebreakerSection.classList.add('hidden');
+                stopVsFireAnimation();
             }
 
             let isConcluded = false;
@@ -1822,74 +1789,275 @@
         };
 
         // ==========================================
-        // POSTER PNG GENERATOR (STANDINGS & PODIUM)
+        // REALISTIC BURNING FIRE ENGINE FOR VS EMBLEM
         // ==========================================
-        function loadPosterFonts() {
-            return Promise.all([
-                ...[600, 800].map(weight =>
-                    document.fonts.load(weight + ' 34px Vazirmatn', 'شطرنج').catch(() => [])),
-                document.fonts.load('400 96px "Russo One"', 'VS').catch(() => [])
-            ]);
+        let vsFireAnimId = null;
+        function stopVsFireAnimation() {
+            if (vsFireAnimId) {
+                cancelAnimationFrame(vsFireAnimId);
+                vsFireAnimId = null;
+            }
         }
 
-        function posterTheme(ctx, draw = false) {
-            const gold = '#ffda88', white = '#f6faf5', mint = '#69ebbe', muted = '#a6bebb';
-            const accent = draw ? '#94daff' : gold;
-            function box(x, y, w, h, r, color) {
-                ctx.fillStyle = color;
-                ctx.beginPath();
-                ctx.roundRect(x, y, w, h, r);
-                ctx.fill();
-            }
-            function text(value, x, y, size, color, width, align = 'right', weight = 800) {
-                ctx.direction = 'rtl';
-                ctx.textAlign = align;
-                ctx.textBaseline = 'middle';
-                ctx.fillStyle = color;
-                const font = px => weight + ' ' + px + 'px Vazirmatn, Tahoma, sans-serif';
-                ctx.font = font(size);
-                const measured = ctx.measureText(value).width;
-                if (measured > width) ctx.font = font(Math.max(22, size * width / measured));
-                ctx.fillText(value, x, y, width);
+        function startVsFireAnimation() {
+            stopVsFireAnimation();
+            const canvas = document.getElementById('vsFireCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            const W = 192;
+            const H = 224;
+            canvas.width = W;
+            canvas.height = H;
+
+            const flames = [];
+            const embers = [];
+            const cx = W / 2;
+            const baseY = H * 0.77;
+
+            function spawnFlame() {
+                const spread = (Math.random() - 0.5) * 44;
+                const distRatio = Math.abs(spread) / 22;
+                return {
+                    x: cx + spread,
+                    y: baseY + (Math.random() - 0.5) * 14,
+                    vx: (Math.random() - 0.5) * 0.45 - spread * 0.012,
+                    vy: -(1.5 + Math.random() * 2.1) * (1 - distRatio * 0.25),
+                    radius: (11 + Math.random() * 14) * (1 - distRatio * 0.25),
+                    life: 0,
+                    maxLife: 24 + Math.random() * 24,
+                    wobbleSpeed: 0.1 + Math.random() * 0.14,
+                    wobblePhase: Math.random() * Math.PI * 2
+                };
             }
 
-            // Emerald backdrop with a softly fading chessboard behind the knight.
-            const glow = ctx.createRadialGradient(246, 232, 10, 246, 232, 740);
-            glow.addColorStop(0, '#21675a');
-            glow.addColorStop(0.55, '#103832');
-            glow.addColorStop(1, '#091e20');
-            box(0, 0, 1200, ctx.canvas.height / 2, 0, glow);
-            for (let row = 0; row < 7; row++) {
-                for (let col = row % 2; col < 10; col += 2) {
-                    ctx.globalAlpha = 0.045 * (1 - col / 10);
-                    box(col * 66, row * 66, 66, 66, 0, white);
-                }
+            function spawnEmber() {
+                return {
+                    x: cx + (Math.random() - 0.5) * 34,
+                    y: baseY - Math.random() * 28,
+                    vx: (Math.random() - 0.5) * 0.9,
+                    vy: -(1.8 + Math.random() * 2.4),
+                    size: 1.2 + Math.random() * 1.8,
+                    life: 0,
+                    maxLife: 34 + Math.random() * 34,
+                    phase: Math.random() * Math.PI * 2
+                };
             }
-            ctx.globalAlpha = 1;
-            // Original two-tone knight emblem, facing toward the result.
-            function knight(x, y, scale = 1) {
-                ctx.save();
-                ctx.translate(x, y);
-                ctx.scale(scale, scale);
-                ctx.strokeStyle = accent + '55';
-                ctx.lineWidth = 1.5;
-                ctx.beginPath();
-                ctx.arc(0, 0, 140, 0, Math.PI * 2);
-                ctx.stroke();
-                const metal = ctx.createLinearGradient(-70, -100, 65, 110);
-                metal.addColorStop(0, '#fffbea');
-                metal.addColorStop(0.48, accent);
-                metal.addColorStop(1, draw ? '#57adda' : '#dc9742');
-                function shape(path, color) {
-                    ctx.fillStyle = color;
-                    ctx.fill(new Path2D(path));
+
+            // Pre-warm particles so fire is burning immediately on load
+            for (let i = 0; i < 42; i++) {
+                const f = spawnFlame();
+                f.life = Math.random() * f.maxLife;
+                f.y += f.vy * f.life;
+                flames.push(f);
+            }
+
+            function tick() {
+                if (!document.body.contains(canvas)) {
+                    stopVsFireAnimation();
+                    return;
                 }
-                shape('M-87 67 Q-111 -57 -15 -83 L-18 -104 L15 -85 L37 -103 L37 -72 L57 -54 L60 -37 L98 9 Q102 18 92 28 L78 40 L43 23 L24 24 L6 11 Q9 42 52 67 Z', metal);
-                shape('M-77 61 Q-66 -31 -12 -62 Q-50 -21 -48 43 L-26 20 L-36 67 H-78 Z', draw ? '#548fa4' : '#bb792e');
-                shape('M26 -49 L48 -42 L35 -36 Z M77 10 l9 4 -5 5 Z M4 -9 Q25 13 43 12 L25 18 Z', '#123635');
-                box(-86, 75, 156, 13, 6, metal);
-                box(-94, 94, 172, 10, 5, metal);
-                ctx.restore();
+
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.clearRect(0, 0, W, H);
+
+                // Additive blending creates photorealistic glowing fire
+                ctx.globalCompositeOperation = 'lighter';
+
+                // Spawn fresh flame tongues each frame
+                for (let i = 0; i < 3; i++) {
+                    if (flames.length < 75) flames.push(spawnFlame());
+                }
+                if (Math.random() < 0.35 && embers.length < 18) {
+                    embers.push(spawnEmber());
+                }
+
+                // Soft warm core glow behind VS
+                const coreGlow = ctx.createRadialGradient(cx, baseY - 26, 4, cx, baseY - 26, 56);
+                coreGlow.addColorStop(0, 'rgba(255, 160, 35, 0.28)');
+                coreGlow.addColorStop(0.55, 'rgba(220, 50, 10, 0.12)');
+                coreGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = coreGlow;
+                ctx.beginPath();
+                ctx.arc(cx, baseY - 26, 56, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Update & draw flame particles
+                for (let i = flames.length - 1; i >= 0; i--) {
+                    const p = flames[i];
+                    p.life++;
+                    if (p.life >= p.maxLife) {
+                        flames.splice(i, 1);
+                        continue;
+                    }
+
+                    const t = p.life / p.maxLife; // 0 (birth) -> 1 (burn out)
+                    p.x += p.vx + Math.sin(p.life * p.wobbleSpeed + p.wobblePhase) * 0.55;
+                    p.y += p.vy;
+                    p.vy *= 0.985;
+                    // Pull flame tips gently inward as they rise
+                    p.x += (cx - p.x) * 0.018;
+
+                    const r = Math.max(2, p.radius * (1 - t * 0.72));
+                    const alpha = Math.sin(t * Math.PI) * 0.58;
+
+                    // Realistic blackbody fire color transition: white-yellow -> orange -> crimson
+                    let rCol, gCol, bCol;
+                    if (t < 0.25) {
+                        rCol = 255;
+                        gCol = Math.round(248 - t * 140);
+                        bCol = Math.round(190 - t * 620);
+                    } else if (t < 0.62) {
+                        const k = (t - 0.25) / 0.37;
+                        rCol = 255;
+                        gCol = Math.round(210 - k * 140);
+                        bCol = Math.round(35 - k * 30);
+                    } else {
+                        const k = (t - 0.62) / 0.38;
+                        rCol = Math.round(255 - k * 95);
+                        gCol = Math.round(70 - k * 55);
+                        bCol = 5;
+                    }
+
+                    const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+                    grad.addColorStop(0, `rgba(${rCol}, ${gCol}, ${bCol}, ${alpha})`);
+                    grad.addColorStop(0.5, `rgba(${rCol}, ${Math.max(0, gCol - 35)}, 0, ${alpha * 0.5})`);
+                    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Update & draw rising burning embers
+                for (let i = embers.length - 1; i >= 0; i--) {
+                    const e = embers[i];
+                    e.life++;
+                    if (e.life >= e.maxLife) {
+                        embers.splice(i, 1);
+                        continue;
+                    }
+                    const t = e.life / e.maxLife;
+                    e.x += e.vx + Math.sin(e.life * 0.2 + e.phase) * 0.6;
+                    e.y += e.vy;
+                    const alpha = (1 - t) * 0.95;
+
+                    ctx.fillStyle = `rgba(255, ${Math.round(235 - t * 130)}, ${Math.round(130 - t * 120)}, ${alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(e.x, e.y, e.size * (1 - t * 0.4), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                vsFireAnimId = requestAnimationFrame(tick);
+            }
+
+            vsFireAnimId = requestAnimationFrame(tick);
+        }
+
+        // ==========================================
+        // POSTER PNG GENERATOR (STANDINGS & PODIUM)
+        // ==========================================
+            // Center Fiery Aura & Compact Realistic Additive Fire Plume behind VS
+            const cx = W / 2, cy = 435;
+            const fireAura = ctx.createRadialGradient(cx, cy, 12, cx, cy, 155);
+            fireAura.addColorStop(0, 'rgba(255, 195, 70, 0.42)');
+            fireAura.addColorStop(0.45, 'rgba(234, 88, 12, 0.24)');
+            fireAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = fireAura;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 155, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Deterministic pseudo-random generator for clean, realistic procedural flame wisps
+            let seed = 4219;
+            const rand = () => {
+                seed = (seed * 16807) % 2147483647;
+                return (seed - 1) / 2147483646;
+            };
+
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+
+            // Layered rising fire puffs (realistic blackbody colors, compact around VS)
+            const fireBaseY = cy + 92;
+            for (let i = 0; i < 110; i++) {
+                const t = rand(); // height progress 0 (bottom) -> 1 (tip)
+                const taper = 1 - t * 0.72;
+                const xSpread = (rand() - 0.5) * 92 * taper;
+                const curl = Math.sin(t * 7.5 + i * 0.4) * 10 * t;
+                const px = cx + xSpread + curl;
+                const py = fireBaseY - t * 205;
+                const rad = (16 + rand() * 24) * (1 - t * 0.58);
+                const alpha = (1 - t * 0.78) * 0.28;
+
+                let rCol, gCol, bCol;
+                if (t < 0.28) {
+                    rCol = 255; gCol = 235; bCol = 150;
+                } else if (t < 0.65) {
+                    rCol = 255; gCol = Math.round(170 - (t - 0.28) * 260); bCol = 18;
+                } else {
+                    rCol = 220; gCol = 45; bCol = 6;
+                }
+
+                const g = ctx.createRadialGradient(px, py, 0, px, py, rad);
+                g.addColorStop(0, `rgba(${rCol}, ${gCol}, ${bCol}, ${alpha})`);
+                g.addColorStop(0.55, `rgba(${rCol}, ${Math.max(0, gCol - 40)}, 0, ${alpha * 0.45})`);
+                g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(px, py, rad, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Fine glowing embers rising cleanly from the fire
+            for (let i = 0; i < 24; i++) {
+                const ex = cx + (rand() - 0.5) * 115;
+                const ey = cy + 65 - rand() * 220;
+                const er = 1.5 + rand() * 2.5;
+                const eg = ctx.createRadialGradient(ex, ey, 0, ex, ey, er * 3);
+                eg.addColorStop(0, 'rgba(255, 245, 175, 0.95)');
+                eg.addColorStop(0.45, 'rgba(251, 146, 60, 0.6)');
+                eg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = eg;
+                ctx.beginPath();
+                ctx.arc(ex, ey, er * 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+
+            // Stacked Epic Fiery "V" (top) and "S" (bottom)
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.transform(1, -0.07, -0.17, 1, 0, 0);
+            ctx.direction = 'ltr';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = '900 94px "Russo One", Impact, sans-serif';
+
+            const drawFieryLetter = (ch, lx, ly) => {
+                const grad = ctx.createLinearGradient(lx, ly - 46, lx, ly + 46);
+                grad.addColorStop(0, '#ffffff');
+                grad.addColorStop(0.32, '#fef08a');
+                grad.addColorStop(0.7, '#f97316');
+                grad.addColorStop(1, '#b91c1c');
+
+                ctx.lineJoin = 'round';
+                ctx.lineWidth = 9;
+                ctx.strokeStyle = '#3b0707';
+                ctx.shadowColor = 'rgba(249, 115, 22, 0.9)';
+                ctx.shadowBlur = 18;
+                ctx.strokeText(ch, lx, ly);
+
+                ctx.fillStyle = grad;
+                ctx.shadowColor = 'rgba(251, 191, 36, 0.65)';
+                ctx.shadowBlur = 10;
+                ctx.fillText(ch, lx, ly);
+            };
+
+            drawFieryLetter('V', -14, -38);
+            drawFieryLetter('S', 16, 40);
+            ctx.restore();
             }
             return {box, text, knight, gold, white, mint, muted, accent};
         }
