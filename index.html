@@ -6,6 +6,7 @@
     <title>تورنمنت شطرنج | پنل مدیریت پیشرفته</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         body {
@@ -65,6 +66,74 @@
             height: 100%;
             pointer-events: none;
             z-index: 60;
+        }
+        /* Fiery Stacked VS Emblem for Final Match */
+        @keyframes flameFlicker {
+            0%, 100% { transform: scale(1) rotate(-1.5deg); opacity: 0.92; }
+            35% { transform: scale(1.07, 1.13) rotate(1.5deg); opacity: 1; }
+            65% { transform: scale(0.97, 1.06) rotate(-1deg); opacity: 0.9; }
+        }
+        @keyframes fireGlowPulse {
+            0%, 100% { opacity: 0.65; transform: scale(0.95); }
+            50% { opacity: 1; transform: scale(1.12); }
+        }
+        .fiery-vs-wrap {
+            position: relative;
+            width: 72px;
+            height: 82px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+        }
+        .fiery-vs-glow {
+            position: absolute;
+            inset: 2px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.55) 0%, rgba(239, 68, 68, 0.38) 48%, transparent 74%);
+            filter: blur(8px);
+            animation: fireGlowPulse 2s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .fiery-vs-flames {
+            position: absolute;
+            inset: -12px -10px -6px -10px;
+            width: calc(100% + 20px);
+            height: calc(100% + 18px);
+            transform-origin: center bottom;
+            animation: flameFlicker 1.35s ease-in-out infinite;
+            filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.85));
+            pointer-events: none;
+        }
+        .fiery-vs-letters {
+            position: relative;
+            z-index: 2;
+            font-family: 'Russo One', Impact, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 0.78;
+            direction: ltr;
+            transform: skewX(-10deg) rotate(-6deg);
+        }
+        .fiery-vs-v,
+        .fiery-vs-s {
+            display: block;
+            font-size: 1.95rem;
+            font-weight: 900;
+            background: linear-gradient(180deg, #fffde7 0%, #fde047 36%, #f97316 74%, #dc2626 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(124, 45, 18, 0.75);
+            filter: drop-shadow(0 0 6px rgba(251, 146, 60, 0.95)) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85));
+        }
+        .fiery-vs-v {
+            transform: translateX(-6px);
+        }
+        .fiery-vs-s {
+            transform: translateX(6px);
         }
     </style>
 </head>
@@ -1418,8 +1487,33 @@
                                 <span class="text-xs text-slate-400 mt-1 block">${toPersianNum(c1.points)} امتیاز</span>
                             </div>
 
-                            <div class="col-span-1 flex flex-col items-center">
-                                <span class="w-9 h-9 rounded-full gold-gradient text-slate-950 font-black text-xs flex items-center justify-center shadow">فینال</span>
+                            <div class="col-span-1 flex flex-col items-center justify-center">
+                                <div class="fiery-vs-wrap" aria-label="VS">
+                                    <div class="fiery-vs-glow"></div>
+                                    <svg class="fiery-vs-flames" viewBox="0 0 120 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <defs>
+                                            <linearGradient id="outerFlameGrad" x1="60" y1="120" x2="60" y2="8" gradientUnits="userSpaceOnUse">
+                                                <stop offset="0%" stop-color="#991b1b" />
+                                                <stop offset="45%" stop-color="#ea580c" />
+                                                <stop offset="85%" stop-color="#f59e0b" />
+                                                <stop offset="100%" stop-color="#fef08a" />
+                                            </linearGradient>
+                                            <linearGradient id="innerFlameGrad" x1="60" y1="115" x2="60" y2="30" gradientUnits="userSpaceOnUse">
+                                                <stop offset="0%" stop-color="#f97316" />
+                                                <stop offset="60%" stop-color="#facc15" />
+                                                <stop offset="100%" stop-color="#fffbeb" />
+                                            </linearGradient>
+                                        </defs>
+                                        <path d="M60 8C74 28 96 42 98 72C100 97 84 118 60 120C36 118 20 97 22 72C24 44 43 32 48 16C52 24 56 26 60 8Z" fill="url(#outerFlameGrad)" opacity="0.92" />
+                                        <path d="M29 52C14 68 16 96 34 112C26 95 31 76 42 64C35 61 32 57 29 52Z" fill="#dc2626" opacity="0.75" />
+                                        <path d="M91 48C106 66 104 95 86 112C94 94 89 75 78 62C85 59 88 54 91 48Z" fill="#ea580c" opacity="0.75" />
+                                        <path d="M60 32C70 48 82 58 82 80C82 99 72 113 60 115C48 113 38 99 38 80C38 60 50 50 60 32Z" fill="url(#innerFlameGrad)" opacity="0.9" />
+                                    </svg>
+                                    <div class="fiery-vs-letters">
+                                        <span class="fiery-vs-v">V</span>
+                                        <span class="fiery-vs-s">S</span>
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="col-span-3 p-3 rounded-xl border ${
@@ -1432,6 +1526,11 @@
                                 <span class="text-xs text-slate-400 mt-1 block">${toPersianNum(c2.points)} امتیاز</span>
                             </div>
                         </div>
+
+                        <button type="button" onclick="downloadTiebreakerPNG()" class="mt-4 w-full rounded-xl py-2.5 text-xs sm:text-sm font-extrabold text-amber-200 bg-gradient-to-r from-orange-600/25 via-amber-500/25 to-red-600/25 hover:from-orange-600/35 hover:via-amber-500/35 hover:to-red-600/35 border border-amber-500/40 transition flex items-center justify-center gap-2 shadow-lg shadow-orange-500/10">
+                            <i class="fa-solid fa-fire text-amber-400"></i>
+                            <span>دانلود پوستر مسابقه فینال (PNG)</span>
+                        </button>
                         ${adminButtons}
                     </div>
                 `;
@@ -1726,8 +1825,11 @@
         // POSTER PNG GENERATOR (STANDINGS & PODIUM)
         // ==========================================
         function loadPosterFonts() {
-            return Promise.all([600, 800].map(weight =>
-                document.fonts.load(weight + ' 34px Vazirmatn', 'شطرنج').catch(() => [])));
+            return Promise.all([
+                ...[600, 800].map(weight =>
+                    document.fonts.load(weight + ' 34px Vazirmatn', 'شطرنج').catch(() => [])),
+                document.fonts.load('400 96px "Russo One"', 'VS').catch(() => [])
+            ]);
         }
 
         function posterTheme(ctx, draw = false) {
@@ -1858,94 +1960,227 @@
             }
         };
 
-        window.downloadPosterPNG = async function(mode = 'standings') {
+        function drawTiebreakerCard(ctx, c1, c2, winnerId) {
+            const W = 1200, H = 720;
+            const gold = '#ffda88', white = '#f8fafc', muted = '#cbd5e1';
+
+            function box(x, y, w, h, r, fill) {
+                ctx.fillStyle = fill;
+                ctx.beginPath();
+                ctx.roundRect(x, y, w, h, r);
+                ctx.fill();
+            }
+
+            function text(value, x, y, size, color, width, align = 'center', weight = 800) {
+                ctx.direction = 'rtl';
+                ctx.textAlign = align;
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = color;
+                const font = px => weight + ' ' + px + 'px Vazirmatn, Tahoma, sans-serif';
+                ctx.font = font(size);
+                const measured = ctx.measureText(value).width;
+                if (measured > width) ctx.font = font(Math.max(20, size * width / measured));
+                ctx.fillText(value, x, y, width);
+            }
+
+            // Dramatic dark fiery arena background
+            const bg = ctx.createRadialGradient(W / 2, H * 0.56, 30, W / 2, H * 0.56, 760);
+            bg.addColorStop(0, '#451a03');
+            bg.addColorStop(0.35, '#1e1b2e');
+            bg.addColorStop(1, '#090d16');
+            box(0, 0, W, H, 0, bg);
+
+            // Subtle chessboard texture
+            for (let r = 0; r < 11; r++) {
+                for (let c = r % 2; c < 18; c += 2) {
+                    ctx.globalAlpha = 0.03;
+                    box(c * 68, r * 68, 68, 68, 0, white);
+                }
+            }
+            ctx.globalAlpha = 1;
+
+            // Golden outer border frame
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(26, 26, W - 52, H - 52, 28);
+            ctx.stroke();
+
+            // Header badge & title
+            box(W / 2 - 175, 58, 350, 48, 24, 'rgba(245, 158, 11, 0.2)');
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(W / 2 - 175, 58, 350, 48, 24);
+            ctx.stroke();
+            text('فینال تک‌حذفی (تای‌بریک)', W / 2, 82, 23, gold, 320, 'center', 800);
+
+            text(tournamentData.title || 'تورنمنت شطرنج', W / 2, 142, 46, white, 880, 'center', 900);
+            text(
+                winnerId ? `قهرمان نهایی: ${getTeamName(winnerId)}` : 'مسابقه تعیین قهرمان نهایی • تساوی در صدر جدول',
+                W / 2, 192, 24, winnerId ? '#fde047' : muted, 880, 'center', 600
+            );
+
+            // Center Fiery Aura & Layered Flames behind VS
+            const cx = W / 2, cy = 435;
+            const fireAura = ctx.createRadialGradient(cx, cy + 10, 15, cx, cy, 210);
+            fireAura.addColorStop(0, 'rgba(254, 240, 138, 0.55)');
+            fireAura.addColorStop(0.35, 'rgba(249, 115, 22, 0.42)');
+            fireAura.addColorStop(0.7, 'rgba(220, 38, 38, 0.18)');
+            fireAura.addColorStop(1, 'rgba(220, 38, 38, 0)');
+            ctx.fillStyle = fireAura;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 210, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Outer red-orange flame silhouette
+            ctx.save();
+            ctx.translate(cx, cy + 125);
+            const outerFlame = ctx.createLinearGradient(0, 0, 0, -280);
+            outerFlame.addColorStop(0, '#991b1b');
+            outerFlame.addColorStop(0.45, '#ea580c');
+            outerFlame.addColorStop(0.85, '#f59e0b');
+            outerFlame.addColorStop(1, '#fef08a');
+            ctx.fillStyle = outerFlame;
+            ctx.shadowColor = 'rgba(249, 115, 22, 0.85)';
+            ctx.shadowBlur = 28;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(-118, -12, -130, -125, -62, -185);
+            ctx.bezierCurveTo(-78, -142, -55, -130, -45, -155);
+            ctx.bezierCurveTo(-36, -210, -12, -248, 8, -286);
+            ctx.bezierCurveTo(22, -226, 62, -210, 56, -150);
+            ctx.bezierCurveTo(72, -172, 90, -176, 84, -206);
+            ctx.bezierCurveTo(132, -140, 116, -12, 0, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            // Inner golden-white hot flame core
+            const innerFlame = ctx.createLinearGradient(0, -10, 0, -205);
+            innerFlame.addColorStop(0, '#f97316');
+            innerFlame.addColorStop(0.55, '#facc15');
+            innerFlame.addColorStop(1, '#fffbeb');
+            ctx.fillStyle = innerFlame;
+            ctx.shadowBlur = 16;
+            ctx.beginPath();
+            ctx.moveTo(0, -12);
+            ctx.bezierCurveTo(-68, -22, -72, -98, -28, -145);
+            ctx.bezierCurveTo(-18, -172, -4, -192, 4, -212);
+            ctx.bezierCurveTo(18, -175, 42, -152, 54, -110);
+            ctx.bezierCurveTo(68, -60, 52, -20, 0, -12);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            // Floating fiery sparks/embers
+            const sparks = [
+                [-82, -110, 4], [78, -135, 5], [-42, -165, 3.5], [48, -175, 3],
+                [-105, -35, 3], [108, -50, 4], [-18, -195, 3], [22, -185, 4.5],
+                [-65, 85, 3], [70, 92, 3.5]
+            ];
+            sparks.forEach(([sx, sy, sr]) => {
+                ctx.fillStyle = '#fde047';
+                ctx.shadowColor = '#f97316';
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.arc(cx + sx, cy + sy, sr, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.shadowBlur = 0;
+
+            // Stacked Epic Fiery "V" (top) and "S" (bottom)
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.transform(1, -0.08, -0.18, 1, 0, 0);
+            ctx.direction = 'ltr';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = '900 104px "Russo One", Impact, sans-serif';
+
+            const drawFieryLetter = (ch, lx, ly) => {
+                const grad = ctx.createLinearGradient(lx, ly - 52, lx, ly + 52);
+                grad.addColorStop(0, '#fffde7');
+                grad.addColorStop(0.35, '#fde047');
+                grad.addColorStop(0.72, '#f97316');
+                grad.addColorStop(1, '#dc2626');
+
+                ctx.lineJoin = 'round';
+                ctx.lineWidth = 10;
+                ctx.strokeStyle = '#450a0a';
+                ctx.shadowColor = 'rgba(249, 115, 22, 0.95)';
+                ctx.shadowBlur = 22;
+                ctx.strokeText(ch, lx, ly);
+
+                ctx.fillStyle = grad;
+                ctx.shadowColor = 'rgba(251, 191, 36, 0.75)';
+                ctx.shadowBlur = 12;
+                ctx.fillText(ch, lx, ly);
+            };
+
+            drawFieryLetter('V', -16, -42);
+            drawFieryLetter('S', 18, 44);
+            ctx.restore();
+
+            // Player Cards (Right = c1, Left = c2 for RTL)
+            const drawContenderCard = (player, cardX) => {
+                const cardW = 395, cardH = 310, cardY = 278;
+                const isWinner = winnerId === player.id;
+
+                box(cardX, cardY, cardW, cardH, 28, isWinner ? 'rgba(245, 158, 11, 0.16)' : 'rgba(15, 23, 42, 0.82)');
+                ctx.strokeStyle = isWinner ? '#fbbf24' : 'rgba(148, 163, 184, 0.25)';
+                ctx.lineWidth = isWinner ? 3.5 : 2;
+                ctx.beginPath();
+                ctx.roundRect(cardX, cardY, cardW, cardH, 28);
+                ctx.stroke();
+
+                const midX = cardX + cardW / 2;
+                if (isWinner) {
+                    box(midX - 95, cardY + 24, 190, 40, 20, '#fbbf24');
+                    text('👑 قهرمان نهایی', midX, cardY + 44, 20, '#0f172a', 175, 'center', 900);
+                } else {
+                    box(midX - 85, cardY + 24, 170, 38, 19, 'rgba(255, 255, 255, 0.07)');
+                    text('فینالیست', midX, cardY + 43, 19, muted, 150, 'center', 700);
+                }
+
+                text(player.name, midX, cardY + 132, 54, isWinner ? '#fde047' : white, cardW - 44, 'center', 900);
+
+                // Points & Avg Accuracy Pill
+                box(cardX + 32, cardY + 204, cardW - 64, 72, 18, 'rgba(2, 6, 23, 0.65)');
+                text(`${toPersianNum(player.points)} امتیاز`, midX + 74, cardY + 240, 26, gold, 150, 'center', 800);
+                box(midX, cardY + 220, 2, 40, 1, 'rgba(255, 255, 255, 0.16)');
+                text(`دقت ${averageLabel(player)}`, midX - 78, cardY + 240, 24, '#69ebbe', 155, 'center', 700);
+            };
+
+            drawContenderCard(c1, 745);
+            drawContenderCard(c2, 60);
+
+            // Footer line
+            text('تعیین قهرمان در دیدار تک‌حذفی', W / 2, H - 56, 20, 'rgba(203, 213, 225, 0.6)', 600, 'center', 600);
+        }
+
+        window.downloadTiebreakerPNG = async function() {
+            const calc = computeTournamentStats();
+            const [first, second] = calc.topTwo;
+            if (!first || !second) return;
+            const contenders = [first, second].sort((a, b) => a.initialOrder - b.initialOrder);
+
             try {
                 await loadPosterFonts();
-                const calc = computeTournamentStats();
-                const teams = calc.sorted;
-                const podium = mode === 'podium' && teams.length > 0;
-                const top = podium ? 556 : 338;
-                const rowHeight = 102;
-                const tableHeight = 104 + teams.length * rowHeight;
                 const canvas = document.createElement('canvas');
                 canvas.width = 2400;
-                canvas.height = (top + tableHeight + 48) * 2;
+                canvas.height = 1440;
                 const ctx = canvas.getContext('2d');
                 ctx.scale(2, 2);
-                const {box, text, knight, gold, white, mint, muted} = posterTheme(ctx);
-                knight(208, 166, 0.88);
-                text(tournamentData.title, 1136, 73, 34, gold, 725);
-                text(podium ? 'رده‌بندی نهایی' : 'جدول رده‌بندی', 1136, 161, 76, white, 730);
-                const done = calc.completedMatchesCount;
-                const total = calc.totalMatchesCount;
-                text(toPersianNum(done) + ' از ' + toPersianNum(total) + ' بازی انجام شده', 1136, 260, 28, white, 350, 'right', 600);
-                box(412, 254, 332, 12, 6, '#ffffff22');
-                if (total && done) {
-                    const filled = 332 * done / total;
-                    box(744 - filled, 254, filled, 12, 6, mint);
-                }
+                drawTiebreakerCard(ctx, contenders[0], contenders[1], tournamentData.tiebreakerWinner);
 
-                const medals = [gold, '#d3dfed', '#efad83'];
-                if (podium) {
-                    const leaders = teams.slice(0, 3);
-                    const width = (1108 - (leaders.length - 1) * 18) / leaders.length;
-                    leaders.forEach((team, i) => {
-                        const x = 1154 - width - i * (width + 18);
-                        const center = x + width / 2;
-                        box(x, 330, width, 198, 26, '#08191c');
-                        box(x, 330, width, 198, 26, medals[i] + '16');
-                        text(['مقام اول', 'مقام دوم', 'مقام سوم'][i], center, 374, 26, medals[i], width - 36, 'center');
-                        text(team.name, center, 432, 40, white, width - 36, 'center');
-                        text(toPersianNum(team.points) + ' امتیاز', center, 486, 26, medals[i], width - 36, 'center');
-                    });
-                }
-
-                box(46, top, 1108, tableHeight, 32, '#08191c');
-                const columns = [
-                    ['played', 'بازی', 708, white],
-                    ['wins', 'برد', 612, mint],
-                    ['draws', 'مساوی', 512, '#a9d8fa'],
-                    ['losses', 'باخت', 408, '#ffa49c'],
-                    ['accuracy', 'میانگین دقت', 282, mint],
-                    ['points', 'امتیاز', 139, gold]
-                ];
-                text('رتبه', 1084, top + 46, 25, muted, 86, 'center');
-                text('بازیکن', 1004, top + 46, 25, muted, 238);
-                for (const [, title, x] of columns) {
-                    text(title, x, top + 46, 25, muted, x === 282 ? 140 : 96, 'center');
-                }
-                teams.forEach((team, index) => {
-                    const y = top + 88 + rowHeight * (index + 0.5);
-                    const medal = done && medals[index];
-                    if (index === 0 && done) {
-                        box(62, y - 48, 1076, 96, 20, '#ffda8814');
-                        box(1130, y - 28, 6, 56, 3, gold);
-                    } else {
-                        box(84, y - 51, 1032, 1, 0, '#ffffff1c');
-                    }
-                    if (medal) box(1054, y - 30, 60, 60, 30, medal);
-                    text(toPersianNum(index + 1), 1084, y, 29, medal ? '#102625' : muted, 54, 'center');
-                    text(team.name, 1004, y, 34, white, 238);
-                    box(86, y - 31, 106, 62, 18, '#ffda8817');
-                    text(averageLabel(team), 282, y, 29, mint, 130, 'center');
-                    for (const [key, , x, color] of columns) {
-                        if (key === 'accuracy') continue;
-                        const points = key === 'points';
-                        text(toPersianNum(team[key]), x, y, points ? 38 : 32, color, 90, 'center');
-                    }
-                });
-
-
-                // Trigger PNG Download
                 const link = document.createElement('a');
-                link.download = mode === 'podium' ? 'chess-champion-poster.png' : 'chess-standings-poster.png';
+                link.download = 'chess-final-vs-poster.png';
                 link.href = canvas.toDataURL('image/png');
                 link.click();
-
-                showToast('پوستر گرافیکی (PNG) با موفقیت دانلود شد!');
-            } catch (err) {
-                console.error('Poster generation error:', err);
-                showToast('خطا در ساخت پوستر تصویر!', true);
+                showToast('پوستر آتشین مسابقه فینال (PNG) دانلود شد!');
+            } catch (error) {
+                console.error(error);
+                showToast('ساخت تصویر فینال انجام نشد', true);
             }
         };
 
